@@ -94,6 +94,16 @@
     .nav-links a { color: #ded8c8; font-size: .76rem; letter-spacing: .09em; }
     .nav-links a:hover { color: var(--gold-light); }
     .nav-links .nav-cta { color: var(--gold-light); }
+    .nav-links .cart-open {
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      background: transparent;
+      color: var(--gold-light);
+      font-size: .72rem;
+      letter-spacing: .08em;
+      cursor: pointer;
+    }
+    .nav-links .cart-open:hover { background: var(--green-soft); }
     .menu-button {
       display: none;
       border: 1px solid var(--line);
@@ -199,6 +209,33 @@
     .product-bottom button { border: 0; padding: 5px 0; background: transparent; color: var(--gold); font-size: .65rem; letter-spacing: .09em; text-transform: uppercase; cursor: pointer; }
     .product-bottom button:hover { color: white; }
     .sample-note { margin: 20px 0 0; color: #9fa899; font-size: .72rem; text-align: center; }
+    .cart-dialog {
+      width: min(620px, calc(100% - 24px));
+      max-height: calc(100% - 28px);
+      border: 1px solid var(--line);
+      padding: 0;
+      background: #0b1c15;
+      color: var(--cream);
+    }
+    .cart-dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
+    .cart-content { padding: clamp(18px,4vw,30px); }
+    .cart-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .cart-header h2 { margin: 0; color: var(--gold-light); font: 1.8rem var(--serif); }
+    .cart-close { border: 1px solid var(--line); padding: 4px 10px; background: transparent; color: var(--cream); font-size: 1.2rem; cursor: pointer; }
+    .cart-status { min-height: 1.5em; margin: 10px 0; color: var(--gold-light); font-size: .8rem; }
+    .cart-empty { margin: 16px 0; color: var(--muted); }
+    .cart-items { display: grid; max-height: min(48vh, 420px); gap: 12px; overflow-y: auto; }
+    .cart-line { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; border-bottom: 1px solid rgba(215,181,109,.2); padding: 12px 0; }
+    .cart-line h3 { margin: 0 0 4px; font: 1.05rem var(--serif); }
+    .cart-line p { margin: 0; color: var(--muted); font-size: .76rem; }
+    .cart-controls { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+    .cart-controls button { min-width: 32px; border: 1px solid var(--line); padding: 4px 8px; background: transparent; color: var(--gold-light); cursor: pointer; }
+    .cart-controls .cart-remove { width: auto; color: #e7b4a9; font-size: .72rem; }
+    .cart-summary { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 15px; }
+    .cart-summary p { margin: 6px 0; }
+    .cart-note { color: var(--muted); font-size: .75rem; }
+    .cart-checkout { width: 100%; margin-top: 12px; }
+    .cart-checkout:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
     .story { position: relative; overflow: hidden; }
     .story::before {
@@ -315,6 +352,7 @@
       }
       .nav-links.open { display: flex; flex-direction: column; }
       .nav-links a { padding: 10px 4px; }
+      .nav-links .cart-open { align-self: flex-start; margin: 8px 4px 0; }
       .hero {
         min-height: 710px;
         align-items: end;
@@ -335,6 +373,8 @@
       .product-info h3 { font-size: 1.1rem; }
       .product-info p { font-size: .7rem; }
       .product-bottom { align-items: flex-start; flex-direction: column; }
+      .cart-line { grid-template-columns: 1fr; }
+      .cart-controls { justify-content: flex-start; }
       .story-grid, .contact-grid { grid-template-columns: 1fr; gap: 34px; }
       .story-logo img { width: min(80%, 300px); }
       .experience-card { grid-template-columns: 1fr; }
@@ -364,6 +404,7 @@
         <a href="#historia">Nuestra esencia</a>
         <a href="#opiniones">Opiniones</a>
         <a class="nav-cta" href="#contacto">Contacto</a>
+        <button class="cart-open" id="cart-open" type="button" aria-haspopup="dialog">Carrito (<span id="cart-count">0</span>)</button>
       </div>
     </nav>
   </header>
@@ -419,7 +460,7 @@
             <div class="product-info">
               <h3>Brillo sereno</h3>
               <p>Un dije delicado para acompañar tus días.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Collar Brillo sereno">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Collar Brillo sereno al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -436,7 +477,7 @@
             <div class="product-info">
               <h3>Promesa dorada</h3>
               <p>Una pequeña luz para guardar cerca.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Anillo Promesa dorada">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Anillo Promesa dorada al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -454,7 +495,7 @@
             <div class="product-info">
               <h3>Luz de luna</h3>
               <p>Un toque luminoso, sutil y especial.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Aretes Luz de luna">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Aretes Luz de luna al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -471,7 +512,7 @@
             <div class="product-info">
               <h3>Siempre cerca</h3>
               <p>Un recuerdo bonito para llevar contigo.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Pulsera Siempre cerca">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Pulsera Siempre cerca al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -492,7 +533,7 @@
             <div class="product-info">
               <h3>Destello sutil</h3>
               <p>Referencia de topos pequeños para todos los días.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Topos Destello sutil">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Topos Destello sutil al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -508,7 +549,7 @@
             <div class="product-info">
               <h3>Hilo dorado</h3>
               <p>Referencia de pulsera tejida con detalles decorativos.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Pulsera tejida Hilo dorado">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Pulsera tejida Hilo dorado al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -528,7 +569,7 @@
             <div class="product-info">
               <h3>Paso ligero</h3>
               <p>Referencia de tobillera delicada con dije colgante.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Tobillera Paso ligero">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Tobillera Paso ligero al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -552,7 +593,7 @@
             <div class="product-info">
               <h3>Cuentas de luz</h3>
               <p>Referencia de accesorio con cuentas redondas tipo balinería.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Balinería Cuentas de luz">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Balinería Cuentas de luz al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -570,7 +611,7 @@
             <div class="product-info">
               <h3>Detalles especiales</h3>
               <p>Imagen de referencia para otros accesorios de JOMI.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-product="Otros accesorios JOMI">Consultar →</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar otros accesorios JOMI al carrito">Añadir +</button></div>
             </div>
           </article>
         </div>
@@ -708,6 +749,23 @@
     </div>
   </footer>
 
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-content">
+      <div class="cart-header">
+        <h2 id="cart-title">Tu carrito</h2>
+        <button class="cart-close" id="cart-close" type="button" aria-label="Cerrar carrito">×</button>
+      </div>
+      <p class="cart-status" id="cart-status" role="status" aria-live="polite"></p>
+      <p class="cart-empty" id="cart-empty">Tu carrito está vacío. Agrega productos de la colección.</p>
+      <div class="cart-items" id="cart-items" role="list"></div>
+      <div class="cart-summary">
+        <p class="gold" id="cart-subtotal"></p>
+        <p class="cart-note" id="cart-note">El pedido se confirma por WhatsApp; no se realizan pagos en línea.</p>
+        <button class="button cart-checkout" id="cart-checkout" type="button" disabled>Enviar pedido por WhatsApp</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="supabase-config.js"></script>
   <script>
     (() => {
@@ -726,14 +784,42 @@
       const adminStatus = document.getElementById("admin-status");
       const productForm = document.getElementById("product-form");
       const adminProducts = document.getElementById("admin-products");
+      const cartDialog = document.getElementById("cart-dialog");
+      const cartCount = document.getElementById("cart-count");
+      const cartItems = document.getElementById("cart-items");
+      const cartEmpty = document.getElementById("cart-empty");
+      const cartStatus = document.getElementById("cart-status");
+      const cartSubtotal = document.getElementById("cart-subtotal");
+      const cartNote = document.getElementById("cart-note");
+      const cartCheckout = document.getElementById("cart-checkout");
       const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+      const CART_STORAGE_KEY = "jomi-shopping-cart";
       const CATEGORY_LABELS = {
         collares:"Collar", anillos:"Anillo", aretes:"Aretes", topos:"Topos",
         pulseras:"Pulsera", pulseras_tejidas:"Pulseras tejidas", tobilleras:"Tobilleras",
         balineria:"Balinería", otros:"Joyería"
       };
       let adminSession = null;
+      let cart = [];
+      let cartStorageMessage = "";
       let sessionReadError = "";
+      try {
+        const storedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+        if (!Array.isArray(storedCart) || storedCart.some(item =>
+          !item
+          || typeof item.id !== "string"
+          || typeof item.name !== "string"
+          || typeof item.category !== "string"
+          || !Number.isSafeInteger(item.quantity)
+          || item.quantity < 1
+          || (item.price_cop !== null && (!Number.isSafeInteger(item.price_cop) || item.price_cop < 0))
+        )) {
+          throw new Error("El carrito guardado no tiene un formato válido.");
+        }
+        cart = storedCart;
+      } catch {
+        cartStorageMessage = "No se pudo recuperar el carrito guardado; comienza uno nuevo.";
+      }
       const validSupabaseUrl = (() => {
         try {
           const parsed = new URL(SUPABASE_URL);
@@ -761,7 +847,7 @@
       });
 
       navLinks.addEventListener("click", event => {
-        if (event.target.closest("a")) {
+        if (event.target.closest("a") || event.target.closest("#cart-open")) {
           navLinks.classList.remove("open");
           menuButton.setAttribute("aria-expanded", "false");
         }
@@ -835,6 +921,131 @@
         }).format(amount);
       }
 
+      function getCartSubtotal() {
+        let subtotal = 0;
+        for (const item of cart) {
+          if (item.price_cop === null) continue;
+          const lineTotal = item.price_cop * item.quantity;
+          if (!Number.isSafeInteger(lineTotal) || !Number.isSafeInteger(subtotal + lineTotal)) return null;
+          subtotal += lineTotal;
+        }
+        return subtotal;
+      }
+
+      function renderCart() {
+        cartItems.replaceChildren();
+        const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
+        cartCount.textContent = String(itemCount);
+        cartEmpty.hidden = cart.length > 0;
+        cartCheckout.disabled = cart.length === 0;
+
+        cart.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "cart-line";
+          row.setAttribute("role", "listitem");
+
+          const details = document.createElement("div");
+          const name = document.createElement("h3");
+          name.textContent = item.name;
+          const category = document.createElement("p");
+          category.textContent = CATEGORY_LABELS[item.category] || "Joyería";
+          const lineTotal = item.price_cop === null
+            ? "Precio por confirmar"
+            : Number.isSafeInteger(item.price_cop * item.quantity)
+              ? formatPrice(item.price_cop * item.quantity)
+              : "Total por confirmar";
+          const price = document.createElement("p");
+          price.textContent = item.price_cop === null
+            ? lineTotal
+            : `${formatPrice(item.price_cop)} c/u · ${lineTotal}`;
+          details.append(name, category, price);
+
+          const controls = document.createElement("div");
+          controls.className = "cart-controls";
+          const decrease = document.createElement("button");
+          decrease.type = "button";
+          decrease.dataset.cartAction = "decrease";
+          decrease.dataset.cartId = item.id;
+          decrease.setAttribute("aria-label", `Disminuir cantidad de ${item.name}`);
+          decrease.textContent = "−";
+          const quantity = document.createElement("span");
+          quantity.textContent = String(item.quantity);
+          const increase = document.createElement("button");
+          increase.type = "button";
+          increase.dataset.cartAction = "increase";
+          increase.dataset.cartId = item.id;
+          increase.setAttribute("aria-label", `Aumentar cantidad de ${item.name}`);
+          increase.textContent = "+";
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "cart-remove";
+          remove.dataset.cartAction = "remove";
+          remove.dataset.cartId = item.id;
+          remove.setAttribute("aria-label", `Quitar ${item.name} del carrito`);
+          remove.textContent = "Quitar";
+          controls.append(decrease, quantity, increase, remove);
+          row.append(details, controls);
+          cartItems.appendChild(row);
+        });
+
+        const subtotal = getCartSubtotal();
+        cartSubtotal.textContent = subtotal === null
+          ? "No se pudo calcular el subtotal."
+          : `Subtotal con precios disponibles: ${formatPrice(subtotal)}`;
+        cartNote.textContent = cart.some(item => item.price_cop === null)
+          ? "Los productos sin precio se confirmarán por WhatsApp. No se realizan pagos en línea."
+          : "El pedido se confirma por WhatsApp; no se realizan pagos en línea.";
+      }
+
+      function saveCartChange(message) {
+        renderCart();
+        try {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+          cartStatus.textContent = message;
+        } catch {
+          cartStatus.textContent = "El carrito funciona, pero no se pudo guardar en este navegador.";
+        }
+      }
+
+      function addToCart(article) {
+        const name = article.querySelector("h3").textContent.trim();
+        const category = article.dataset.category || "otros";
+        const rawPrice = article.dataset.priceCop || "";
+        const price = rawPrice === "" ? null : Number(rawPrice);
+        if (!name || (price !== null && (!Number.isSafeInteger(price) || price < 0))) {
+          cartStatus.textContent = "No se pudo agregar el producto porque sus datos no son válidos.";
+          return;
+        }
+        const id = article.dataset.productId || `${category}:${name}`;
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+          existing.quantity += 1;
+          existing.name = name;
+          existing.category = category;
+          existing.price_cop = price;
+        } else {
+          cart.push({id, name, category, price_cop:price, quantity:1});
+        }
+        saveCartChange(`“${name}” se agregó al carrito.`);
+      }
+
+      function cartMessage() {
+        const lines = cart.map(item => {
+          const linePrice = item.price_cop === null
+            ? "precio por confirmar"
+            : Number.isSafeInteger(item.price_cop * item.quantity)
+              ? `${formatPrice(item.price_cop)} c/u — ${formatPrice(item.price_cop * item.quantity)}`
+              : "total por confirmar";
+          return `${item.quantity} × ${item.name} (${linePrice})`;
+        });
+        const subtotal = getCartSubtotal();
+        lines.push(subtotal === null
+          ? "Subtotal: por confirmar"
+          : `Subtotal de productos con precio: ${formatPrice(subtotal)}`);
+        lines.push("Por favor confirma disponibilidad y opciones de entrega.");
+        return `Hola, JOMI. Quiero hacer este pedido:\n${lines.join("\n")}`;
+      }
+
       function productImageUrl(path) {
         if (!path) return "";
         const encodedPath = path.split("/").map(encodeURIComponent).join("/");
@@ -845,6 +1056,10 @@
         const article = document.createElement("article");
         article.className = "product";
         article.dataset.category = product.category;
+        article.dataset.productId = String(product.id || `${product.category}:${product.name}`);
+        article.dataset.priceCop = product.price_cop === null || product.price_cop === undefined
+          ? ""
+          : String(product.price_cop);
 
         const art = document.createElement("div");
         art.className = "product-art";
@@ -880,11 +1095,12 @@
         const price = document.createElement("span");
         price.className = "price";
         price.textContent = formatPrice(product.price_cop);
-        const inquire = document.createElement("button");
-        inquire.type = "button";
-        inquire.dataset.product = product.name;
-        inquire.textContent = "Consultar →";
-        bottom.append(price, inquire);
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.dataset.addToCart = "";
+        addButton.setAttribute("aria-label", `Agregar ${product.name} al carrito`);
+        addButton.textContent = "Añadir +";
+        bottom.append(price, addButton);
         info.append(title, description, bottom);
         article.append(art, info);
         return article;
@@ -1170,8 +1386,58 @@
       }
 
       productsGrid.addEventListener("click", event => {
-        const button = event.target.closest("[data-product]");
-        if (button) contactWhatsApp(`Hola, JOMI. Quisiera consultar disponibilidad y precio de: ${button.dataset.product}.`);
+        const button = event.target.closest("[data-add-to-cart]");
+        const article = button && button.closest(".product");
+        if (article) addToCart(article);
+      });
+
+      document.getElementById("cart-open").addEventListener("click", () => {
+        if (typeof cartDialog.showModal === "function") cartDialog.showModal();
+        else cartDialog.setAttribute("open", "");
+      });
+
+      document.getElementById("cart-close").addEventListener("click", () => {
+        if (typeof cartDialog.close === "function") cartDialog.close();
+        else cartDialog.removeAttribute("open");
+      });
+
+      cartDialog.addEventListener("click", event => {
+        if (event.target === cartDialog) {
+          if (typeof cartDialog.close === "function") cartDialog.close();
+          else cartDialog.removeAttribute("open");
+        }
+      });
+
+      cartItems.addEventListener("click", event => {
+        const button = event.target.closest("[data-cart-action]");
+        if (!button) return;
+        const item = cart.find(entry => entry.id === button.dataset.cartId);
+        if (!item) {
+          cartStatus.textContent = "No se encontró ese producto en el carrito.";
+          return;
+        }
+        if (button.dataset.cartAction === "remove") {
+          cart = cart.filter(entry => entry.id !== item.id);
+          saveCartChange(`“${item.name}” se quitó del carrito.`);
+        } else if (button.dataset.cartAction === "increase") {
+          if (item.price_cop !== null && !Number.isSafeInteger(item.price_cop * (item.quantity + 1))) {
+            cartStatus.textContent = "No se puede calcular ese total con seguridad.";
+            return;
+          }
+          item.quantity += 1;
+          saveCartChange(`Cantidad de “${item.name}” actualizada.`);
+        } else if (button.dataset.cartAction === "decrease" && item.quantity > 1) {
+          item.quantity -= 1;
+          saveCartChange(`Cantidad de “${item.name}” actualizada.`);
+        }
+      });
+
+      cartCheckout.addEventListener("click", () => {
+        if (!cart.length) {
+          cartStatus.textContent = "Agrega al menos un producto antes de continuar.";
+          return;
+        }
+        contactWhatsApp(cartMessage());
       });
 
       document.getElementById("contact-button").addEventListener("click", () => {
@@ -1238,6 +1504,8 @@
         }
       });
 
+      cartStatus.textContent = cartStorageMessage;
+      renderCart();
       initializeAdminPanel();
       loadPublicCatalog();
     })();

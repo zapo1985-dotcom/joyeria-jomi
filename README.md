@@ -10,6 +10,10 @@ Abre `index.html` en un navegador. La imagen de marca se encuentra en `assets/lo
 
 El panel privado está al final de la página, en **Administrar catálogo**. Después de conectar Supabase, el administrador inicia sesión para agregar, editar o eliminar productos con nombre, categoría, precio opcional, descripción y una foto JPG, PNG o WebP de hasta 5 MB. Los cambios se guardan en la base de datos compartida y se reflejan en la vitrina pública.
 
+## Carrito de compra
+
+Los clientes pueden agregar productos, cambiar cantidades y conservar el carrito en el mismo navegador. El botón de finalizar prepara el pedido y lo envía por WhatsApp. Cuando un producto no tiene precio, se marca para confirmar con JOMI. El sitio no procesa pagos en línea.
+
 Para activar el catálogo compartido:
 
 1. Crea un proyecto en Supabase.
@@ -23,8 +27,8 @@ La URL y la clave pública `publishable`/`anon` están diseñadas para uso en el
 ## Antes de publicar
 
 - El contacto de JOMI está configurado como **311 867 3261** para llamadas y WhatsApp. Este número se muestra públicamente.
-- Las cuatro piezas de ejemplo solo sirven de muestra mientras Supabase no esté conectado; al activar el catálogo se reemplazan por la mercancía que agregues desde el panel.
+- Las imágenes y nombres de ejemplo son referencias mientras Supabase no esté conectado; al activar el catálogo se reemplazan por la mercancía que agregues desde el panel.
 - Agrega el horario de atención y las redes sociales cuando estén definidos.
 - Añade opiniones reales únicamente con autorización de sus autores.
 
-No se procesan pagos.
+No se procesan pagos en línea.
