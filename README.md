@@ -10,6 +10,8 @@ Abre `index.html` en un navegador. La imagen de marca se encuentra en `assets/lo
 
 El panel privado está al final de la página, en **Administrar catálogo**. Después de conectar Supabase, el administrador inicia sesión para agregar, editar o eliminar productos con nombre, categoría, precio opcional, descripción y una foto JPG, PNG o WebP de hasta 5 MB. Los cambios se guardan en la base de datos compartida y se reflejan en la vitrina pública.
 
+Para restablecer la contraseña, abre **Authentication > Users** en Supabase, selecciona el usuario y pulsa **Send password recovery**. El enlace abre el formulario de JOMI para ingresar y confirmar una contraseña nueva. No compartas el enlace de recuperación.
+
 ## Carrito de compra
 
 Los clientes pueden agregar productos, cambiar cantidades y conservar el carrito en el mismo navegador. El botón de finalizar prepara el pedido y lo envía por WhatsApp. Cuando un producto no tiene precio, se marca para confirmar con JOMI. El sitio no procesa pagos en línea.
