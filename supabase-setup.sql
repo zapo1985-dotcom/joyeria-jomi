@@ -110,6 +110,8 @@ create table if not exists public.campaigns (
   title text not null check (char_length(title) between 1 and 100),
   description text not null check (char_length(description) between 1 and 500),
   image_path text,
+  media_path text,
+  media_type text not null default 'image' check (media_type in ('image', 'video')),
   starts_at timestamptz not null,
   ends_at timestamptz not null,
   available_quantity integer check (available_quantity is null or available_quantity >= 0),
@@ -117,6 +119,12 @@ create table if not exists public.campaigns (
   created_at timestamptz not null default now(),
   constraint campaigns_valid_dates check (ends_at > starts_at)
 );
+
+alter table public.campaigns
+  add column if not exists media_path text;
+alter table public.campaigns
+  add column if not exists media_type text not null default 'image'
+  check (media_type in ('image', 'video'));
 
 alter table public.campaigns enable row level security;
 
@@ -173,3 +181,41 @@ create policy "JOMI signed-in managers can delete product photos"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'jomi-products' and public.is_jomi_admin());
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'jomi-campaign-media',
+  'jomi-campaign-media',
+  true,
+  26214400,
+  array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']
+)
+on conflict (id) do update
+set public = true,
+    file_size_limit = 26214400,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
+
+drop policy if exists "JOMI campaign media are public to read" on storage.objects;
+create policy "JOMI campaign media are public to read"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'jomi-campaign-media');
+
+drop policy if exists "JOMI admins can upload campaign media" on storage.objects;
+create policy "JOMI admins can upload campaign media"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'jomi-campaign-media' and public.is_jomi_admin());
+
+drop policy if exists "JOMI admins can update campaign media" on storage.objects;
+create policy "JOMI admins can update campaign media"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'jomi-campaign-media' and public.is_jomi_admin())
+  with check (bucket_id = 'jomi-campaign-media' and public.is_jomi_admin());
+
+drop policy if exists "JOMI admins can delete campaign media" on storage.objects;
+create policy "JOMI admins can delete campaign media"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'jomi-campaign-media' and public.is_jomi_admin());

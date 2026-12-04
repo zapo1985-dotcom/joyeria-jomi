@@ -222,7 +222,7 @@
     .campaigns { border-block: 1px solid rgba(215,181,109,.14); background: linear-gradient(140deg, rgba(18,54,39,.7), rgba(6,18,15,.88)); }
     .campaign-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
     .campaign-card { overflow: hidden; border: 1px solid var(--line); background: rgba(8,24,18,.84); }
-    .campaign-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; background: var(--green); }
+    .campaign-card img, .campaign-card video { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; background: var(--green); }
     .campaign-card-copy { padding: 17px; }
     .campaign-card-copy h3 { margin: 0 0 7px; color: var(--gold-light); font: 1.35rem var(--serif); }
     .campaign-card-copy p { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }
@@ -342,7 +342,7 @@
     .admin-status { min-height: 1.5em; color: var(--gold-light)!important; }
     .admin-products { display: grid; gap: 10px; }
     .admin-product { display: grid; grid-template-columns: 62px minmax(0,1fr) auto; gap: 13px; align-items: center; border: 1px solid rgba(215,181,109,.2); padding: 10px; }
-    .admin-product img { width: 62px; height: 62px; object-fit: cover; }
+    .admin-product img, .admin-product video { width: 62px; height: 62px; object-fit: cover; }
     .admin-product strong { display: block; font: 1.05rem var(--serif); }
     .admin-product span { color: var(--muted); font-size: .72rem; }
     .admin-product-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
@@ -411,7 +411,7 @@
       .review-empty { padding: 27px 19px; }
       .admin-form-grid { grid-template-columns: 1fr; }
       .admin-product { grid-template-columns: 48px minmax(0,1fr); }
-      .admin-product img { width: 48px; height: 48px; }
+      .admin-product img, .admin-product video { width: 48px; height: 48px; }
       .admin-product-actions { grid-column: 1/-1; justify-content: flex-start; }
       .footer-row { align-items: flex-start; flex-direction: column; }
     }
@@ -801,14 +801,17 @@
             <form id="campaign-form">
               <input id="campaign-id" type="hidden">
               <input id="campaign-image-path" type="hidden">
+              <input id="campaign-media-path" type="hidden">
+              <input id="campaign-media-type" type="hidden">
               <div class="admin-form-grid">
                 <div>
                   <label for="campaign-title-input">Título de la campaña</label>
                   <input id="campaign-title-input" type="text" maxlength="100" required>
                 </div>
                 <div>
-                  <label for="campaign-photo">Imagen de propaganda (máximo 5 MB)</label>
-                  <input id="campaign-photo" type="file" accept="image/jpeg,image/png,image/webp">
+                  <label for="campaign-photo">Imagen o video de propaganda</label>
+                  <input id="campaign-photo" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+                  <small>Imágenes hasta 5 MB; videos MP4 o WebM hasta 25 MB.</small>
                 </div>
                 <div>
                   <label for="campaign-starts">Fecha y hora de inicio</label>
@@ -928,6 +931,7 @@
       const cartNote = document.getElementById("cart-note");
       const cartCheckout = document.getElementById("cart-checkout");
       const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+      const MAX_CAMPAIGN_VIDEO_SIZE = 25 * 1024 * 1024;
       const CART_STORAGE_KEY = "jomi-shopping-cart";
       const recoveryParams = new URLSearchParams(window.location.hash.slice(1));
       const recoveryAccessToken = recoveryParams.get("access_token");
@@ -1207,6 +1211,12 @@
         return `${SUPABASE_URL}/storage/v1/object/public/jomi-products/${encodedPath}`;
       }
 
+      function campaignMediaUrl(path) {
+        if (!path) return "";
+        const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+        return `${SUPABASE_URL}/storage/v1/object/public/jomi-campaign-media/${encodedPath}`;
+      }
+
       function renderCatalogProduct(product) {
         const article = document.createElement("article");
         article.className = "product";
@@ -1294,9 +1304,19 @@
       function renderCampaignCard(campaign, state) {
         const article = document.createElement("article");
         article.className = "campaign-card";
-        if (campaign.image_path) {
+        if (campaign.media_path && campaign.media_type === "video") {
+          const video = document.createElement("video");
+          video.src = campaignMediaUrl(campaign.media_path);
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.setAttribute("aria-label", `Video promocional: ${campaign.title}`);
+          article.appendChild(video);
+        } else if (campaign.media_path || campaign.image_path) {
           const image = document.createElement("img");
-          image.src = productImageUrl(campaign.image_path);
+          image.src = campaign.media_path
+            ? campaignMediaUrl(campaign.media_path)
+            : productImageUrl(campaign.image_path);
           image.alt = campaign.title;
           image.loading = "lazy";
           article.appendChild(image);
@@ -1338,7 +1358,7 @@
         if (!catalogConfigured) return;
         try {
           const campaigns = await supabaseRequest(
-            "rest/v1/campaigns?select=id,title,description,image_path,starts_at,ends_at,available_quantity&is_published=eq.true&order=starts_at.desc"
+            "rest/v1/campaigns?select=id,title,description,image_path,media_path,media_type,starts_at,ends_at,available_quantity&is_published=eq.true&order=starts_at.desc"
           );
           if (!Array.isArray(campaigns)) throw new Error("La respuesta de campañas no tiene un formato válido.");
           const now = Date.now();
@@ -1459,7 +1479,7 @@
       async function loadAdminCampaigns() {
         const token = await getAdminToken();
         const campaigns = await supabaseRequest(
-          "rest/v1/campaigns?select=id,title,description,image_path,starts_at,ends_at,available_quantity,is_published&order=starts_at.desc",
+          "rest/v1/campaigns?select=id,title,description,image_path,media_path,media_type,starts_at,ends_at,available_quantity,is_published&order=starts_at.desc",
           {token}
         );
         renderAdminCampaigns(campaigns);
@@ -1512,9 +1532,21 @@
         campaigns.forEach(campaign => {
           const row = document.createElement("div");
           row.className = "admin-product";
-          const image = document.createElement("img");
-          image.alt = "";
-          image.src = campaign.image_path ? productImageUrl(campaign.image_path) : "assets/logo-jomi.png";
+          const media = campaign.media_path && campaign.media_type === "video"
+            ? document.createElement("video")
+            : document.createElement("img");
+          if (media instanceof HTMLVideoElement) {
+            media.src = campaignMediaUrl(campaign.media_path);
+            media.muted = true;
+            media.playsInline = true;
+            media.preload = "metadata";
+            media.setAttribute("aria-label", `Video: ${campaign.title}`);
+          } else {
+            media.alt = "";
+            media.src = campaign.media_path
+              ? campaignMediaUrl(campaign.media_path)
+              : campaign.image_path ? productImageUrl(campaign.image_path) : "assets/logo-jomi.png";
+          }
           const details = document.createElement("div");
           const title = document.createElement("strong");
           title.textContent = campaign.title;
@@ -1532,7 +1564,7 @@
           remove.textContent = "Eliminar";
           remove.addEventListener("click", () => deleteCampaign(campaign));
           actions.append(edit, remove);
-          row.append(image, details, actions);
+          row.append(media, details, actions);
           adminCampaigns.appendChild(row);
         });
       }
@@ -1569,6 +1601,8 @@
       function beginCampaignEdit(campaign) {
         document.getElementById("campaign-id").value = campaign.id;
         document.getElementById("campaign-image-path").value = campaign.image_path || "";
+        document.getElementById("campaign-media-path").value = campaign.media_path || "";
+        document.getElementById("campaign-media-type").value = campaign.media_type || "image";
         document.getElementById("campaign-title-input").value = campaign.title;
         document.getElementById("campaign-description").value = campaign.description;
         document.getElementById("campaign-starts").value = toLocalDateTime(campaign.starts_at);
@@ -1586,6 +1620,8 @@
         campaignForm.reset();
         document.getElementById("campaign-id").value = "";
         document.getElementById("campaign-image-path").value = "";
+        document.getElementById("campaign-media-path").value = "";
+        document.getElementById("campaign-media-type").value = "";
         document.getElementById("campaign-published").checked = true;
         document.getElementById("campaign-save").textContent = "Guardar campaña";
         document.getElementById("campaign-cancel").hidden = true;
@@ -1607,6 +1643,42 @@
           prefer:"return=minimal"
         });
         return path;
+      }
+
+      function getCampaignMediaType(file) {
+        if (["image/jpeg", "image/png", "image/webp"].includes(file.type)) return "image";
+        if (["video/mp4", "video/webm"].includes(file.type)) return "video";
+        throw new Error("Usa una imagen JPG, PNG o WebP, o un video MP4 o WebM.");
+      }
+
+      async function uploadCampaignMedia(file, token) {
+        const mediaType = getCampaignMediaType(file);
+        const maxSize = mediaType === "video" ? MAX_CAMPAIGN_VIDEO_SIZE : MAX_IMAGE_SIZE;
+        if (file.size > maxSize) {
+          throw new Error(mediaType === "video"
+            ? "El video supera el límite de 25 MB."
+            : "La imagen de campaña supera el límite de 5 MB.");
+        }
+        const safeName = file.name.normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9._-]/g, "-") || "campana";
+        const path = `${crypto.randomUUID()}-${safeName}`;
+        await supabaseRequest(`storage/v1/object/jomi-campaign-media/${encodeURIComponent(path)}`, {
+          method:"POST",
+          token,
+          body:file,
+          prefer:"return=minimal"
+        });
+        return {path, mediaType};
+      }
+
+      async function removeCampaignMedia(path, token) {
+        if (!path) return;
+        await supabaseRequest("storage/v1/object/jomi-campaign-media", {
+          method:"DELETE",
+          token,
+          body:{prefixes:[path]}
+        });
       }
 
       async function removeProductImage(path, token) {
@@ -1656,7 +1728,8 @@
           return;
         }
         try {
-          await removeProductImage(campaign.image_path, token);
+          if (campaign.media_path) await removeCampaignMedia(campaign.media_path, token);
+          else await removeProductImage(campaign.image_path, token);
           setAdminStatus(`La campaña “${campaign.title}” se eliminó.`);
         } catch (error) {
           setAdminStatus(`La campaña se eliminó, pero no se pudo borrar su foto: ${error.message}`);
@@ -1672,7 +1745,9 @@
         event.preventDefault();
         const campaignId = document.getElementById("campaign-id").value;
         const previousImagePath = document.getElementById("campaign-image-path").value;
-        const photo = document.getElementById("campaign-photo").files[0];
+        const previousMediaPath = document.getElementById("campaign-media-path").value;
+        const previousMediaType = document.getElementById("campaign-media-type").value;
+        const mediaFile = document.getElementById("campaign-photo").files[0];
         const startsAtInput = document.getElementById("campaign-starts").value;
         const endsAtInput = document.getElementById("campaign-ends").value;
         const startsAt = new Date(startsAtInput);
@@ -1690,7 +1765,9 @@
         const campaign = {
           title:document.getElementById("campaign-title-input").value.trim(),
           description:document.getElementById("campaign-description").value.trim(),
-          image_path:previousImagePath || null,
+          image_path:previousMediaPath ? null : previousImagePath || null,
+          media_path:previousMediaPath || null,
+          media_type:previousMediaType || "image",
           starts_at:startsAt.toISOString(),
           ends_at:endsAt.toISOString(),
           available_quantity:quantity,
@@ -1703,18 +1780,21 @@
 
         const saveButton = document.getElementById("campaign-save");
         saveButton.disabled = true;
-        setAdminStatus(photo ? "Subiendo la imagen y guardando la campaña…" : "Guardando la campaña…");
-        let uploadedImagePath = "";
+        setAdminStatus(mediaFile ? "Subiendo el archivo y guardando la campaña…" : "Guardando la campaña…");
+        let uploadedMediaPath = "";
         let campaignSaved = false;
         try {
           const token = await getAdminToken();
-          if (photo) {
-            uploadedImagePath = await uploadProductImage(photo, token);
-            campaign.image_path = uploadedImagePath;
+          if (mediaFile) {
+            const uploadedMedia = await uploadCampaignMedia(mediaFile, token);
+            uploadedMediaPath = uploadedMedia.path;
+            campaign.image_path = null;
+            campaign.media_path = uploadedMedia.path;
+            campaign.media_type = uploadedMedia.mediaType;
           }
           const query = campaignId
-            ? `rest/v1/campaigns?id=eq.${encodeURIComponent(campaignId)}&select=id,title,description,image_path,starts_at,ends_at,available_quantity,is_published`
-            : "rest/v1/campaigns?select=id,title,description,image_path,starts_at,ends_at,available_quantity,is_published";
+            ? `rest/v1/campaigns?id=eq.${encodeURIComponent(campaignId)}&select=id,title,description,image_path,media_path,media_type,starts_at,ends_at,available_quantity,is_published`
+            : "rest/v1/campaigns?select=id,title,description,image_path,media_path,media_type,starts_at,ends_at,available_quantity,is_published";
           const saved = await supabaseRequest(query, {
             method:campaignId ? "PATCH" : "POST",
             token,
@@ -1727,11 +1807,12 @@
           campaignSaved = true;
           resetCampaignForm();
           setAdminStatus(`La campaña “${saved[0].title}” se guardó correctamente.`);
-          if (photo && previousImagePath) {
+          if (mediaFile && (previousImagePath || previousMediaPath)) {
             try {
-              await removeProductImage(previousImagePath, token);
+              if (previousImagePath) await removeProductImage(previousImagePath, token);
+              if (previousMediaPath) await removeCampaignMedia(previousMediaPath, token);
             } catch (error) {
-              setAdminStatus(`La campaña se guardó, pero no se pudo retirar la imagen anterior: ${error.message}`);
+              setAdminStatus(`La campaña se guardó, pero no se pudo retirar el archivo anterior: ${error.message}`);
             }
           }
           await Promise.all([loadAdminCampaigns(), loadPublicCampaigns()]);
@@ -1739,9 +1820,9 @@
           if (campaignSaved) {
             setAdminStatus(`La campaña se guardó, pero no se pudo actualizar la lista: ${error.message}`);
           } else {
-            if (uploadedImagePath) {
+            if (uploadedMediaPath) {
               try {
-                await removeProductImage(uploadedImagePath, await getAdminToken());
+                await removeCampaignMedia(uploadedMediaPath, await getAdminToken());
               } catch (cleanupError) {
                 setAdminStatus(`No se pudo guardar la campaña: ${error.message}. Tampoco se pudo limpiar la imagen subida: ${cleanupError.message}`);
                 return;
@@ -2162,9 +2243,21 @@
 
       document.getElementById("campaign-photo").addEventListener("change", event => {
         const file = event.target.files[0];
-        if (file && file.size > MAX_IMAGE_SIZE) {
+        if (!file) return;
+        let mediaType;
+        try {
+          mediaType = getCampaignMediaType(file);
+        } catch (error) {
           event.target.value = "";
-          setAdminStatus("La imagen de campaña supera el límite de 5 MB.");
+          setAdminStatus(error.message);
+          return;
+        }
+        const maxSize = mediaType === "video" ? MAX_CAMPAIGN_VIDEO_SIZE : MAX_IMAGE_SIZE;
+        if (file.size > maxSize) {
+          event.target.value = "";
+          setAdminStatus(mediaType === "video"
+            ? "El video supera el límite de 25 MB."
+            : "La imagen de campaña supera el límite de 5 MB.");
         }
       });
 

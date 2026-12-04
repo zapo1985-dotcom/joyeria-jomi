@@ -12,7 +12,7 @@ El panel privado está al final de la página, en **Administrar catálogo**. Des
 
 En **Mi cuenta**, los clientes pueden crear una cuenta e iniciar sesión. Las cuentas nuevas tienen rol de cliente y no pueden modificar productos ni campañas. Las cuentas administradoras se validan en Supabase antes de mostrar el panel.
 
-El panel también permite crear, editar y eliminar campañas de propaganda, con descripción, imagen, fechas, publicación y unidades disponibles opcionales. Las campañas publicadas se muestran como activas, próximas o en el archivo según sus fechas. Las imágenes aceptadas son JPG, PNG o WebP de hasta 5 MB.
+El panel también permite crear, editar y eliminar campañas de propaganda, con descripción, imagen o video, fechas, publicación y unidades disponibles opcionales. Las campañas publicadas se muestran como activas, próximas o en el archivo según sus fechas. Las imágenes aceptadas son JPG, PNG o WebP de hasta 5 MB; los videos MP4 o WebM pueden pesar hasta 25 MB.
 
 Para restablecer la contraseña, abre **Authentication > Users** en Supabase, selecciona el usuario y pulsa **Send password recovery**. El enlace abre el formulario de JOMI para ingresar y confirmar una contraseña nueva. No compartas el enlace de recuperación.
 
@@ -24,7 +24,7 @@ Para activar el catálogo compartido, las cuentas y las campañas:
 
 1. Crea un proyecto en Supabase.
 2. Crea o conserva las cuentas administradoras autorizadas de JOMI en **Authentication > Users**. El SQL asigna el rol de administrador a las dos cuentas predefinidas por sus identificadores; las demás cuentas reciben rol de cliente. No compartas contraseñas ni tokens.
-3. En **SQL Editor**, ejecuta el contenido de `supabase-setup.sql`. Esto configura perfiles y roles, tablas de productos y campañas, reglas de acceso e imágenes públicas. Si ya usabas el catálogo, vuelve a ejecutar el SQL para aplicar la configuración actualizada.
+3. En **SQL Editor**, ejecuta el contenido de `supabase-setup.sql`. Esto configura perfiles y roles, tablas de productos y campañas, reglas de acceso e imágenes y videos públicos de campañas. Si ya usabas el catálogo, vuelve a ejecutar el SQL para aplicar la configuración actualizada.
 4. En la configuración de API del proyecto, copia la **Project URL** y la clave pública **publishable** (o la clave heredada **anon**) en `supabase-config.js`.
 5. Habilita el registro de usuarios en **Authentication** para que los clientes puedan crear sus cuentas. Comprueba también el correo de confirmación y las URL de retorno permitidas para el dominio publicado.
 6. Publica `index.html`, `supabase-config.js` y la carpeta `assets` juntas en un alojamiento HTTPS, por ejemplo GitHub Pages. Abre esa dirección para iniciar sesión y gestionar productos y campañas.
