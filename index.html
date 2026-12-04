@@ -697,6 +697,13 @@
             <input id="admin-password" type="password" autocomplete="current-password" required>
             <div class="admin-actions"><button class="button" type="submit">Iniciar sesión</button></div>
           </form>
+          <form id="admin-reset-form" hidden>
+            <label for="admin-new-password">Nueva contraseña</label>
+            <input id="admin-new-password" type="password" autocomplete="new-password" minlength="8" required>
+            <label for="admin-confirm-password">Confirma la nueva contraseña</label>
+            <input id="admin-confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="admin-actions"><button class="button" type="submit">Actualizar contraseña</button></div>
+          </form>
           <div id="admin-dashboard" hidden>
             <div class="admin-actions">
               <span id="admin-identity" class="gold"></span>
@@ -766,7 +773,7 @@
     </div>
   </dialog>
 
-  <script src="supabase-config.js?v=202612041026"></script>
+  <script src="supabase-config.js?v=20261204-password-reset"></script>
   <script>
     (() => {
       "use strict";
@@ -780,6 +787,7 @@
       const catalogStatus = document.getElementById("catalog-status");
       const sampleNote = document.querySelector(".sample-note");
       const loginForm = document.getElementById("admin-login-form");
+      const resetPasswordForm = document.getElementById("admin-reset-form");
       const adminDashboard = document.getElementById("admin-dashboard");
       const adminStatus = document.getElementById("admin-status");
       const productForm = document.getElementById("product-form");
@@ -794,6 +802,10 @@
       const cartCheckout = document.getElementById("cart-checkout");
       const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
       const CART_STORAGE_KEY = "jomi-shopping-cart";
+      const recoveryParams = new URLSearchParams(window.location.hash.slice(1));
+      const recoveryAccessToken = recoveryParams.get("access_token");
+      const recoveryType = recoveryParams.get("type");
+      const recoveryError = recoveryParams.get("error_description");
       const CATEGORY_LABELS = {
         collares:"Collar", anillos:"Anillo", aretes:"Aretes", topos:"Topos",
         pulseras:"Pulsera", pulseras_tejidas:"Pulseras tejidas", tobilleras:"Tobilleras",
@@ -1356,6 +1368,20 @@
           return;
         }
         configMessage.textContent = "Conexión del catálogo lista. Inicia sesión con la cuenta de administración de JOMI.";
+        if (recoveryError) {
+          loginForm.hidden = true;
+          setAdminStatus(`El enlace de recuperación no se pudo validar: ${recoveryError}. Solicita uno nuevo.`);
+          return;
+        }
+        if (recoveryType === "recovery") {
+          setAdminSession(null);
+          loginForm.hidden = true;
+          resetPasswordForm.hidden = false;
+          setAdminStatus(recoveryAccessToken
+            ? "Ingresa y confirma tu nueva contraseña."
+            : "El enlace de recuperación no es válido. Solicita uno nuevo.");
+          return;
+        }
         loginForm.hidden = false;
         if (sessionReadError) setAdminStatus(sessionReadError);
         if (adminSession && adminSession.access_token) {
@@ -1468,6 +1494,43 @@
           setAdminStatus("Sesión iniciada. Puedes administrar la mercancía.");
         } catch (error) {
           setAdminStatus(`No se pudo iniciar sesión: ${error.message}`);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      resetPasswordForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = resetPasswordForm.querySelector('button[type="submit"]');
+        const password = document.getElementById("admin-new-password").value;
+        const confirmation = document.getElementById("admin-confirm-password").value;
+        if (password.length < 8) {
+          setAdminStatus("La contraseña debe tener al menos 8 caracteres.");
+          return;
+        }
+        if (password !== confirmation) {
+          setAdminStatus("Las contraseñas no coinciden.");
+          return;
+        }
+        if (!recoveryAccessToken) {
+          setAdminStatus("El enlace de recuperación no es válido. Solicita uno nuevo.");
+          return;
+        }
+        button.disabled = true;
+        setAdminStatus("Actualizando contraseña…");
+        try {
+          await supabaseRequest("auth/v1/user", {
+            method:"PUT",
+            token:recoveryAccessToken,
+            body:{password}
+          });
+          resetPasswordForm.reset();
+          resetPasswordForm.hidden = true;
+          loginForm.hidden = false;
+          setAdminStatus("Contraseña actualizada. Inicia sesión con la nueva contraseña.");
+          window.history.replaceState(null, document.title, `${window.location.pathname}${window.location.search}`);
+        } catch (error) {
+          setAdminStatus(`No se pudo actualizar la contraseña: ${error.message}`);
         } finally {
           button.disabled = false;
         }
