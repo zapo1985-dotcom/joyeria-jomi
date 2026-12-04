@@ -787,7 +787,7 @@
       const catalogStatus = document.getElementById("catalog-status");
       const sampleNote = document.querySelector(".sample-note");
       const loginForm = document.getElementById("admin-login-form");
-      const resetPasswordForm = document.getElementById("admin-reset-form");
+      const resetPasswordForm = document.getElementById("admin-reset-form");       const adminAccess = document.querySelector(".admin-access");
       const adminDashboard = document.getElementById("admin-dashboard");
       const adminStatus = document.getElementById("admin-status");
       const productForm = document.getElementById("product-form");
@@ -1368,12 +1368,12 @@
           return;
         }
         configMessage.textContent = "Conexión del catálogo lista. Inicia sesión con la cuenta de administración de JOMI.";
-        if (recoveryError) {
+        if (recoveryError) { adminAccess.open = true; adminAccess.scrollIntoView({behavior:"smooth", block:"center"});
           loginForm.hidden = true;
           setAdminStatus(`El enlace de recuperación no se pudo validar: ${recoveryError}. Solicita uno nuevo.`);
           return;
         }
-        if (recoveryType === "recovery") {
+        if (recoveryType === "recovery") { adminAccess.open = true; adminAccess.scrollIntoView({behavior:"smooth", block:"center"});
           setAdminSession(null);
           loginForm.hidden = true;
           resetPasswordForm.hidden = false;
