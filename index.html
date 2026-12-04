@@ -94,6 +94,16 @@
     .nav-links a { color: #ded8c8; font-size: .76rem; letter-spacing: .09em; }
     .nav-links a:hover { color: var(--gold-light); }
     .nav-links .nav-cta { color: var(--gold-light); }
+    .nav-links .account-open {
+      border: 0;
+      padding: 7px 0;
+      background: transparent;
+      color: #ded8c8;
+      font-size: .76rem;
+      letter-spacing: .09em;
+      cursor: pointer;
+    }
+    .nav-links .account-open:hover { color: var(--gold-light); }
     .nav-links .cart-open {
       border: 1px solid var(--line);
       padding: 7px 12px;
@@ -209,6 +219,17 @@
     .product-bottom button { border: 0; padding: 5px 0; background: transparent; color: var(--gold); font-size: .65rem; letter-spacing: .09em; text-transform: uppercase; cursor: pointer; }
     .product-bottom button:hover { color: white; }
     .sample-note { margin: 20px 0 0; color: #9fa899; font-size: .72rem; text-align: center; }
+    .campaigns { border-block: 1px solid rgba(215,181,109,.14); background: linear-gradient(140deg, rgba(18,54,39,.7), rgba(6,18,15,.88)); }
+    .campaign-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+    .campaign-card { overflow: hidden; border: 1px solid var(--line); background: rgba(8,24,18,.84); }
+    .campaign-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; background: var(--green); }
+    .campaign-card-copy { padding: 17px; }
+    .campaign-card-copy h3 { margin: 0 0 7px; color: var(--gold-light); font: 1.35rem var(--serif); }
+    .campaign-card-copy p { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }
+    .campaign-meta { color: var(--gold-light); font-size: .72rem; }
+    .campaign-archive { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 18px; }
+    .campaign-archive summary { color: var(--gold-light); cursor: pointer; }
+    .campaign-archive .campaign-grid { margin-top: 18px; }
     .cart-dialog {
       width: min(620px, calc(100% - 24px));
       max-height: calc(100% - 28px);
@@ -219,6 +240,11 @@
     }
     .cart-dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
     .cart-content { padding: clamp(18px,4vw,30px); }
+    .cart-content label { display: block; margin: 12px 0 5px; color: #d7d2c5; font-size: .78rem; }
+    .cart-content input {
+      width: 100%; border: 1px solid #485d4d; border-radius: 2px; padding: 11px 12px;
+      background: #08130f; color: var(--cream); font: inherit;
+    }
     .cart-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .cart-header h2 { margin: 0; color: var(--gold-light); font: 1.8rem var(--serif); }
     .cart-close { border: 1px solid var(--line); padding: 4px 10px; background: transparent; color: var(--cream); font-size: 1.2rem; cursor: pointer; }
@@ -309,6 +335,7 @@
     }
     .admin-content textarea { min-height: 86px; resize: vertical; }
     .admin-content input[type=file] { font-size: .75rem; }
+    .admin-content input[type=checkbox] { width: auto; margin-right: 7px; accent-color: var(--gold); }
     .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
     .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .admin-actions button { min-height: 42px; }
@@ -352,6 +379,7 @@
       }
       .nav-links.open { display: flex; flex-direction: column; }
       .nav-links a { padding: 10px 4px; }
+      .nav-links .account-open { align-self: flex-start; margin: 8px 4px 0; }
       .nav-links .cart-open { align-self: flex-start; margin: 8px 4px 0; }
       .hero {
         min-height: 710px;
@@ -367,6 +395,7 @@
       .hero-caption { margin-top: 25px; }
       .section { padding: 76px 0; }
       .products { gap: 11px; }
+      .campaign-grid { grid-template-columns: 1fr; }
       .product-art { min-height: 180px; }
       .product-art svg { width: 106px; height: 106px; }
       .product-info { padding: 13px; }
@@ -401,9 +430,11 @@
       <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="nav-links">Menú</button>
       <div class="nav-links" id="nav-links">
         <a href="#coleccion">Colección</a>
+        <a href="#campanas">Campañas</a>
         <a href="#historia">Nuestra esencia</a>
         <a href="#opiniones">Opiniones</a>
         <a class="nav-cta" href="#contacto">Contacto</a>
+        <button class="account-open" id="account-open" type="button">Mi cuenta</button>
         <button class="cart-open" id="cart-open" type="button" aria-haspopup="dialog">Carrito (<span id="cart-count">0</span>)</button>
       </div>
     </nav>
@@ -422,6 +453,22 @@
           </div>
           <div class="hero-caption">Eres una joya admirable</div>
         </div>
+      </div>
+    </section>
+
+    <section class="section campaigns" id="campanas" aria-labelledby="campaign-title" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Ofertas y lanzamientos JOMI</div>
+          <h2 id="campaign-title">Campañas <span class="gold">especiales</span></h2>
+          <p>Promociones por tiempo limitado y disponibilidad.</p>
+        </div>
+        <p class="catalog-status" id="campaign-status" role="status" aria-live="polite"></p>
+        <div class="campaign-grid" id="active-campaigns"></div>
+        <details class="campaign-archive" id="campaign-archive" hidden>
+          <summary>Ver campañas anteriores</summary>
+          <div class="campaign-grid" id="past-campaigns"></div>
+        </details>
       </div>
     </section>
 
@@ -750,6 +797,43 @@
             </form>
             <h3>Mercancía publicada</h3>
             <div class="admin-products" id="admin-products"></div>
+            <h3>Administrar campañas</h3>
+            <form id="campaign-form">
+              <input id="campaign-id" type="hidden">
+              <input id="campaign-image-path" type="hidden">
+              <div class="admin-form-grid">
+                <div>
+                  <label for="campaign-title-input">Título de la campaña</label>
+                  <input id="campaign-title-input" type="text" maxlength="100" required>
+                </div>
+                <div>
+                  <label for="campaign-photo">Imagen de propaganda (máximo 5 MB)</label>
+                  <input id="campaign-photo" type="file" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <div>
+                  <label for="campaign-starts">Fecha y hora de inicio</label>
+                  <input id="campaign-starts" type="datetime-local" required>
+                </div>
+                <div>
+                  <label for="campaign-ends">Fecha y hora de cierre</label>
+                  <input id="campaign-ends" type="datetime-local" required>
+                </div>
+                <div>
+                  <label for="campaign-quantity">Unidades disponibles (opcional)</label>
+                  <input id="campaign-quantity" type="number" min="0" step="1" placeholder="Vacío = consultar">
+                </div>
+                <div>
+                  <label><input id="campaign-published" type="checkbox" checked> Publicar campaña</label>
+                </div>
+              </div>
+              <label for="campaign-description">Descripción</label>
+              <textarea id="campaign-description" maxlength="500" required></textarea>
+              <div class="admin-actions">
+                <button class="button" id="campaign-save" type="submit">Guardar campaña</button>
+                <button class="button outline" id="campaign-cancel" type="button" hidden>Cancelar edición</button>
+              </div>
+            </form>
+            <div class="admin-products" id="admin-campaigns"></div>
           </div>
         </div>
       </details>
@@ -773,7 +857,38 @@
     </div>
   </dialog>
 
-  <script src="supabase-config.js?v=20261204-password-reset"></script>
+  <dialog class="cart-dialog" id="account-dialog" aria-labelledby="account-title">
+    <div class="cart-content">
+      <div class="cart-header">
+        <h2 id="account-title">Mi cuenta JOMI</h2>
+        <button class="cart-close" id="account-close" type="button" aria-label="Cerrar mi cuenta">×</button>
+      </div>
+      <p class="cart-status" id="account-status" role="status" aria-live="polite"></p>
+      <div id="account-forms">
+        <form id="customer-signup-form">
+          <label for="customer-signup-email">Correo electrónico</label>
+          <input id="customer-signup-email" type="email" autocomplete="email" required>
+          <label for="customer-signup-password">Contraseña (mínimo 8 caracteres)</label>
+          <input id="customer-signup-password" type="password" autocomplete="new-password" minlength="8" required>
+          <div class="admin-actions"><button class="button" type="submit">Crear cuenta de cliente</button></div>
+        </form>
+        <form id="customer-login-form">
+          <label for="customer-login-email">Correo electrónico</label>
+          <input id="customer-login-email" type="email" autocomplete="username" required>
+          <label for="customer-login-password">Contraseña</label>
+          <input id="customer-login-password" type="password" autocomplete="current-password" required>
+          <div class="admin-actions"><button class="button outline" type="submit">Iniciar sesión</button></div>
+        </form>
+      </div>
+      <div id="account-session" hidden>
+        <p id="account-identity" class="gold"></p>
+        <p id="account-role"></p>
+        <button class="button outline" id="account-logout" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="supabase-config.js?v=20261204-phase-one"></script>
   <script>
     (() => {
       "use strict";
@@ -785,13 +900,25 @@
       const navLinks = document.getElementById("nav-links");
       const productsGrid = document.getElementById("products");
       const catalogStatus = document.getElementById("catalog-status");
+      const campaignSection = document.getElementById("campanas");
+      const campaignStatus = document.getElementById("campaign-status");
+      const activeCampaigns = document.getElementById("active-campaigns");
+      const pastCampaigns = document.getElementById("past-campaigns");
+      const campaignArchive = document.getElementById("campaign-archive");
       const sampleNote = document.querySelector(".sample-note");
       const loginForm = document.getElementById("admin-login-form");
-      const resetPasswordForm = document.getElementById("admin-reset-form");       const adminAccess = document.querySelector(".admin-access");
+      const resetPasswordForm = document.getElementById("admin-reset-form");
+      const adminAccess = document.querySelector(".admin-access");
       const adminDashboard = document.getElementById("admin-dashboard");
       const adminStatus = document.getElementById("admin-status");
       const productForm = document.getElementById("product-form");
       const adminProducts = document.getElementById("admin-products");
+      const campaignForm = document.getElementById("campaign-form");
+      const adminCampaigns = document.getElementById("admin-campaigns");
+      const accountDialog = document.getElementById("account-dialog");
+      const accountForms = document.getElementById("account-forms");
+      const accountSessionView = document.getElementById("account-session");
+      const accountStatus = document.getElementById("account-status");
       const cartDialog = document.getElementById("cart-dialog");
       const cartCount = document.getElementById("cart-count");
       const cartItems = document.getElementById("cart-items");
@@ -812,6 +939,8 @@
         balineria:"Balinería", otros:"Joyería"
       };
       let adminSession = null;
+      let customerSession = null;
+      let customerRole = "";
       let cart = [];
       let cartStorageMessage = "";
       let sessionReadError = "";
@@ -850,6 +979,12 @@
       } catch {
         sessionStorage.removeItem("jomi-admin-session");
         sessionReadError = "No se pudo recuperar la sesión anterior; inicia sesión nuevamente.";
+      }
+      try {
+        customerSession = JSON.parse(sessionStorage.getItem("jomi-customer-session") || "null");
+      } catch {
+        sessionStorage.removeItem("jomi-customer-session");
+        accountStatus.textContent = "La sesión de cliente anterior no se pudo recuperar. Inicia sesión nuevamente.";
       }
 
       menuButton.addEventListener("click", () => {
@@ -935,13 +1070,17 @@
 
       function getCartSubtotal() {
         let subtotal = 0;
+        let hasPricedItems = false;
         for (const item of cart) {
           if (item.price_cop === null) continue;
+          hasPricedItems = true;
           const lineTotal = item.price_cop * item.quantity;
-          if (!Number.isSafeInteger(lineTotal) || !Number.isSafeInteger(subtotal + lineTotal)) return null;
+          if (!Number.isSafeInteger(lineTotal) || !Number.isSafeInteger(subtotal + lineTotal)) {
+            return {amount:null, hasPricedItems};
+          }
           subtotal += lineTotal;
         }
-        return subtotal;
+        return {amount:hasPricedItems ? subtotal : null, hasPricedItems};
       }
 
       function renderCart() {
@@ -1001,9 +1140,13 @@
         });
 
         const subtotal = getCartSubtotal();
-        cartSubtotal.textContent = subtotal === null
-          ? "No se pudo calcular el subtotal."
-          : `Subtotal con precios disponibles: ${formatPrice(subtotal)}`;
+        cartSubtotal.textContent = cart.length === 0
+          ? `Subtotal: ${formatPrice(0)}`
+          : !subtotal.hasPricedItems
+            ? "Subtotal pendiente de confirmar."
+            : subtotal.amount === null
+              ? "No se pudo calcular el subtotal."
+              : `Subtotal con precios disponibles: ${formatPrice(subtotal.amount)}`;
         cartNote.textContent = cart.some(item => item.price_cop === null)
           ? "Los productos sin precio se confirmarán por WhatsApp. No se realizan pagos en línea."
           : "El pedido se confirma por WhatsApp; no se realizan pagos en línea.";
@@ -1051,9 +1194,9 @@
           return `${item.quantity} × ${item.name} (${linePrice})`;
         });
         const subtotal = getCartSubtotal();
-        lines.push(subtotal === null
-          ? "Subtotal: por confirmar"
-          : `Subtotal de productos con precio: ${formatPrice(subtotal)}`);
+        if (!subtotal.hasPricedItems) lines.push("Subtotal: por confirmar");
+        else if (subtotal.amount === null) lines.push("Subtotal: no disponible");
+        else lines.push(`Subtotal de productos con precio: ${formatPrice(subtotal.amount)}`);
         lines.push("Por favor confirma disponibilidad y opciones de entrega.");
         return `Hola, JOMI. Quiero hacer este pedido:\n${lines.join("\n")}`;
       }
@@ -1148,6 +1291,80 @@
         }
       }
 
+      function renderCampaignCard(campaign, state) {
+        const article = document.createElement("article");
+        article.className = "campaign-card";
+        if (campaign.image_path) {
+          const image = document.createElement("img");
+          image.src = productImageUrl(campaign.image_path);
+          image.alt = campaign.title;
+          image.loading = "lazy";
+          article.appendChild(image);
+        }
+        const copy = document.createElement("div");
+        copy.className = "campaign-card-copy";
+        const heading = document.createElement("h3");
+        heading.textContent = campaign.title;
+        const description = document.createElement("p");
+        description.textContent = campaign.description;
+        const availability = document.createElement("p");
+        availability.className = "campaign-meta";
+        availability.textContent = campaign.available_quantity === null
+          ? "Consulta disponibilidad por WhatsApp."
+          : campaign.available_quantity === 0
+            ? "Agotado"
+            : `${campaign.available_quantity} unidades disponibles`;
+        const dates = document.createElement("p");
+        dates.className = "campaign-meta";
+        dates.textContent = state === "past"
+          ? `Finalizó el ${new Date(campaign.ends_at).toLocaleDateString("es-CO")}`
+          : state === "upcoming"
+            ? `Próximamente · ${new Date(campaign.starts_at).toLocaleDateString("es-CO")}`
+            : `Hasta el ${new Date(campaign.ends_at).toLocaleDateString("es-CO")}`;
+        copy.append(heading, description, availability, dates);
+        if (state !== "past" && campaign.available_quantity !== 0) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "button outline";
+          button.dataset.campaignContact = campaign.title;
+          button.textContent = "Consultar por WhatsApp";
+          copy.appendChild(button);
+        }
+        article.appendChild(copy);
+        return article;
+      }
+
+      async function loadPublicCampaigns() {
+        if (!catalogConfigured) return;
+        try {
+          const campaigns = await supabaseRequest(
+            "rest/v1/campaigns?select=id,title,description,image_path,starts_at,ends_at,available_quantity&is_published=eq.true&order=starts_at.desc"
+          );
+          if (!Array.isArray(campaigns)) throw new Error("La respuesta de campañas no tiene un formato válido.");
+          const now = Date.now();
+          const upcoming = campaigns.filter(campaign => Date.parse(campaign.starts_at) > now);
+          const active = campaigns.filter(campaign => {
+            const starts = Date.parse(campaign.starts_at);
+            const ends = Date.parse(campaign.ends_at);
+            return starts <= now && ends >= now;
+          });
+          const past = campaigns.filter(campaign => Date.parse(campaign.ends_at) < now);
+          activeCampaigns.replaceChildren();
+          pastCampaigns.replaceChildren();
+          [...active.map(campaign => [campaign, "active"]), ...upcoming.map(campaign => [campaign, "upcoming"])]
+            .forEach(([campaign, state]) => activeCampaigns.appendChild(renderCampaignCard(campaign, state)));
+          past.forEach(campaign => pastCampaigns.appendChild(renderCampaignCard(campaign, "past")));
+          campaignArchive.hidden = past.length === 0;
+          campaignSection.hidden = campaigns.length === 0;
+          campaignStatus.textContent = active.length
+            ? `${active.length} ${active.length === 1 ? "campaña activa" : "campañas activas"}.`
+            : upcoming.length ? "Próximos lanzamientos JOMI." : "";
+        } catch (error) {
+          campaignSection.hidden = false;
+          campaignStatus.textContent = `No se pudieron cargar las campañas: ${error.message}`;
+        }
+      }
+
       function setAdminStatus(message) {
         adminStatus.textContent = message;
       }
@@ -1162,6 +1379,7 @@
           document.getElementById("admin-identity").textContent = session.user.email || "Sesión de administración";
         } else {
           adminProducts.replaceChildren();
+          adminCampaigns.replaceChildren();
         }
       }
 
@@ -1184,6 +1402,51 @@
         return adminSession.access_token;
       }
 
+      async function getCustomerToken() {
+        if (!customerSession || !customerSession.access_token) throw new Error("Inicia sesión para continuar.");
+        if (customerSession.expires_at > Date.now() + 30000) return customerSession.access_token;
+        if (!customerSession.refresh_token) {
+          setCustomerSession(null);
+          throw new Error("La sesión expiró. Inicia sesión de nuevo.");
+        }
+        const refreshed = await supabaseRequest("auth/v1/token?grant_type=refresh_token", {
+          method:"POST",
+          body:{refresh_token:customerSession.refresh_token}
+        });
+        customerSession = {
+          ...refreshed,
+          expires_at:Date.now() + Number(refreshed.expires_in || 3600) * 1000
+        };
+        sessionStorage.setItem("jomi-customer-session", JSON.stringify(customerSession));
+        return customerSession.access_token;
+      }
+
+      async function loadProfile(token, userId) {
+        const profiles = await supabaseRequest(
+          `rest/v1/profiles?select=id,email,role&id=eq.${encodeURIComponent(userId)}`,
+          {token}
+        );
+        if (!Array.isArray(profiles) || profiles.length !== 1) {
+          throw new Error("No se encontró el perfil de esta cuenta. Pide ayuda a JOMI.");
+        }
+        return profiles[0];
+      }
+
+      function setCustomerSession(session, role = "") {
+        customerSession = session;
+        customerRole = role;
+        if (session) sessionStorage.setItem("jomi-customer-session", JSON.stringify(session));
+        else sessionStorage.removeItem("jomi-customer-session");
+        accountForms.hidden = Boolean(session);
+        accountSessionView.hidden = !session;
+        if (session) {
+          document.getElementById("account-identity").textContent = session.user.email || "";
+          document.getElementById("account-role").textContent = role === "admin"
+            ? "Esta cuenta también administra el catálogo JOMI."
+            : "Cuenta de cliente";
+        }
+      }
+
       async function loadAdminProducts() {
         const token = await getAdminToken();
         const products = await supabaseRequest(
@@ -1191,6 +1454,15 @@
           {token}
         );
         renderAdminProducts(products, token);
+      }
+
+      async function loadAdminCampaigns() {
+        const token = await getAdminToken();
+        const campaigns = await supabaseRequest(
+          "rest/v1/campaigns?select=id,title,description,image_path,starts_at,ends_at,available_quantity,is_published&order=starts_at.desc",
+          {token}
+        );
+        renderAdminCampaigns(campaigns);
       }
 
       function renderAdminProducts(products, token) {
@@ -1229,6 +1501,42 @@
         });
       }
 
+      function renderAdminCampaigns(campaigns) {
+        adminCampaigns.replaceChildren();
+        if (!campaigns.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "Todavía no hay campañas.";
+          adminCampaigns.appendChild(empty);
+          return;
+        }
+        campaigns.forEach(campaign => {
+          const row = document.createElement("div");
+          row.className = "admin-product";
+          const image = document.createElement("img");
+          image.alt = "";
+          image.src = campaign.image_path ? productImageUrl(campaign.image_path) : "assets/logo-jomi.png";
+          const details = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = campaign.title;
+          const summary = document.createElement("span");
+          summary.textContent = `${campaign.is_published ? "Publicada" : "Borrador"} · hasta ${new Date(campaign.ends_at).toLocaleDateString("es-CO")}`;
+          details.append(title, summary);
+          const actions = document.createElement("div");
+          actions.className = "admin-product-actions";
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.textContent = "Editar";
+          edit.addEventListener("click", () => beginCampaignEdit(campaign));
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Eliminar";
+          remove.addEventListener("click", () => deleteCampaign(campaign));
+          actions.append(edit, remove);
+          row.append(image, details, actions);
+          adminCampaigns.appendChild(row);
+        });
+      }
+
       function beginProductEdit(product) {
         document.getElementById("product-id").value = product.id;
         document.getElementById("product-image-path").value = product.image_path || "";
@@ -1251,6 +1559,36 @@
         document.getElementById("product-form-title").textContent = "Agregar mercancía";
         document.getElementById("product-save").textContent = "Guardar producto";
         document.getElementById("product-cancel").hidden = true;
+      }
+
+      function toLocalDateTime(value) {
+        const date = new Date(value);
+        return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+
+      function beginCampaignEdit(campaign) {
+        document.getElementById("campaign-id").value = campaign.id;
+        document.getElementById("campaign-image-path").value = campaign.image_path || "";
+        document.getElementById("campaign-title-input").value = campaign.title;
+        document.getElementById("campaign-description").value = campaign.description;
+        document.getElementById("campaign-starts").value = toLocalDateTime(campaign.starts_at);
+        document.getElementById("campaign-ends").value = toLocalDateTime(campaign.ends_at);
+        document.getElementById("campaign-quantity").value = campaign.available_quantity ?? "";
+        document.getElementById("campaign-published").checked = campaign.is_published;
+        document.getElementById("campaign-photo").value = "";
+        document.getElementById("campaign-save").textContent = "Guardar cambios";
+        document.getElementById("campaign-cancel").hidden = false;
+        setAdminStatus(`Editando la campaña “${campaign.title}”.`);
+        campaignForm.scrollIntoView({behavior:"smooth", block:"center"});
+      }
+
+      function resetCampaignForm() {
+        campaignForm.reset();
+        document.getElementById("campaign-id").value = "";
+        document.getElementById("campaign-image-path").value = "";
+        document.getElementById("campaign-published").checked = true;
+        document.getElementById("campaign-save").textContent = "Guardar campaña";
+        document.getElementById("campaign-cancel").hidden = true;
       }
 
       async function uploadProductImage(file, token) {
@@ -1300,6 +1638,120 @@
           setAdminStatus(`El producto se eliminó, pero no se pudo borrar su foto: ${error.message}`);
         }
         await Promise.all([loadAdminProducts(), loadPublicCatalog()]);
+      }
+
+      async function deleteCampaign(campaign) {
+        if (!window.confirm(`¿Eliminar la campaña “${campaign.title}”?`)) return;
+        setAdminStatus(`Eliminando la campaña “${campaign.title}”…`);
+        let token;
+        try {
+          token = await getAdminToken();
+          await supabaseRequest(`rest/v1/campaigns?id=eq.${encodeURIComponent(campaign.id)}`, {
+            method:"DELETE",
+            token,
+            prefer:"return=minimal"
+          });
+        } catch (error) {
+          setAdminStatus(`No se pudo eliminar la campaña: ${error.message}`);
+          return;
+        }
+        try {
+          await removeProductImage(campaign.image_path, token);
+          setAdminStatus(`La campaña “${campaign.title}” se eliminó.`);
+        } catch (error) {
+          setAdminStatus(`La campaña se eliminó, pero no se pudo borrar su foto: ${error.message}`);
+        }
+        try {
+          await Promise.all([loadAdminCampaigns(), loadPublicCampaigns()]);
+        } catch (error) {
+          setAdminStatus(`La campaña se eliminó, pero no se pudo actualizar la lista: ${error.message}`);
+        }
+      }
+
+      async function saveCampaign(event) {
+        event.preventDefault();
+        const campaignId = document.getElementById("campaign-id").value;
+        const previousImagePath = document.getElementById("campaign-image-path").value;
+        const photo = document.getElementById("campaign-photo").files[0];
+        const startsAtInput = document.getElementById("campaign-starts").value;
+        const endsAtInput = document.getElementById("campaign-ends").value;
+        const startsAt = new Date(startsAtInput);
+        const endsAt = new Date(endsAtInput);
+        const quantityInput = document.getElementById("campaign-quantity").value;
+        const quantity = quantityInput === "" ? null : Number(quantityInput);
+        if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt <= startsAt) {
+          setAdminStatus("La fecha y hora de cierre debe ser posterior al inicio.");
+          return;
+        }
+        if (quantity !== null && (!Number.isSafeInteger(quantity) || quantity < 0)) {
+          setAdminStatus("Las unidades disponibles deben ser un número entero no negativo.");
+          return;
+        }
+        const campaign = {
+          title:document.getElementById("campaign-title-input").value.trim(),
+          description:document.getElementById("campaign-description").value.trim(),
+          image_path:previousImagePath || null,
+          starts_at:startsAt.toISOString(),
+          ends_at:endsAt.toISOString(),
+          available_quantity:quantity,
+          is_published:document.getElementById("campaign-published").checked
+        };
+        if (!campaign.title || !campaign.description) {
+          setAdminStatus("Completa el título y la descripción de la campaña.");
+          return;
+        }
+
+        const saveButton = document.getElementById("campaign-save");
+        saveButton.disabled = true;
+        setAdminStatus(photo ? "Subiendo la imagen y guardando la campaña…" : "Guardando la campaña…");
+        let uploadedImagePath = "";
+        let campaignSaved = false;
+        try {
+          const token = await getAdminToken();
+          if (photo) {
+            uploadedImagePath = await uploadProductImage(photo, token);
+            campaign.image_path = uploadedImagePath;
+          }
+          const query = campaignId
+            ? `rest/v1/campaigns?id=eq.${encodeURIComponent(campaignId)}&select=id,title,description,image_path,starts_at,ends_at,available_quantity,is_published`
+            : "rest/v1/campaigns?select=id,title,description,image_path,starts_at,ends_at,available_quantity,is_published";
+          const saved = await supabaseRequest(query, {
+            method:campaignId ? "PATCH" : "POST",
+            token,
+            body:campaign,
+            prefer:"return=representation"
+          });
+          if (!Array.isArray(saved) || saved.length !== 1) {
+            throw new Error("El servicio no confirmó el guardado de la campaña.");
+          }
+          campaignSaved = true;
+          resetCampaignForm();
+          setAdminStatus(`La campaña “${saved[0].title}” se guardó correctamente.`);
+          if (photo && previousImagePath) {
+            try {
+              await removeProductImage(previousImagePath, token);
+            } catch (error) {
+              setAdminStatus(`La campaña se guardó, pero no se pudo retirar la imagen anterior: ${error.message}`);
+            }
+          }
+          await Promise.all([loadAdminCampaigns(), loadPublicCampaigns()]);
+        } catch (error) {
+          if (campaignSaved) {
+            setAdminStatus(`La campaña se guardó, pero no se pudo actualizar la lista: ${error.message}`);
+          } else {
+            if (uploadedImagePath) {
+              try {
+                await removeProductImage(uploadedImagePath, await getAdminToken());
+              } catch (cleanupError) {
+                setAdminStatus(`No se pudo guardar la campaña: ${error.message}. Tampoco se pudo limpiar la imagen subida: ${cleanupError.message}`);
+                return;
+              }
+            }
+            setAdminStatus(`No se pudo guardar la campaña: ${error.message}`);
+          }
+        } finally {
+          saveButton.disabled = false;
+        }
       }
 
       async function saveProduct(event) {
@@ -1368,12 +1820,16 @@
           return;
         }
         configMessage.textContent = "Conexión del catálogo lista. Inicia sesión con la cuenta de administración de JOMI.";
-        if (recoveryError) { adminAccess.open = true; adminAccess.scrollIntoView({behavior:"smooth", block:"center"});
+        if (recoveryError) {
+          adminAccess.open = true;
+          adminAccess.scrollIntoView({behavior:"smooth", block:"center"});
           loginForm.hidden = true;
           setAdminStatus(`El enlace de recuperación no se pudo validar: ${recoveryError}. Solicita uno nuevo.`);
           return;
         }
-        if (recoveryType === "recovery") { adminAccess.open = true; adminAccess.scrollIntoView({behavior:"smooth", block:"center"});
+        if (recoveryType === "recovery") {
+          adminAccess.open = true;
+          adminAccess.scrollIntoView({behavior:"smooth", block:"center"});
           setAdminSession(null);
           loginForm.hidden = true;
           resetPasswordForm.hidden = false;
@@ -1385,20 +1841,39 @@
         loginForm.hidden = false;
         if (sessionReadError) setAdminStatus(sessionReadError);
         if (adminSession && adminSession.access_token) {
-          setAdminSession(adminSession);
+          setAdminStatus("Verificando la sesión de administración…");
           getAdminToken()
             .then(token => supabaseRequest("auth/v1/user", {token}))
             .then(user => {
               adminSession.user = user;
               sessionStorage.setItem("jomi-admin-session", JSON.stringify(adminSession));
               document.getElementById("admin-identity").textContent = user.email || "Sesión de administración";
-              return loadAdminProducts();
+              return loadProfile(adminSession.access_token, user.id);
+            })
+            .then(profile => {
+              if (profile.role !== "admin") throw new Error("Esta cuenta no tiene permisos de administración.");
+              setAdminSession(adminSession);
+              return Promise.all([loadAdminProducts(), loadAdminCampaigns()]);
             })
             .then(() => setAdminStatus("Sesión restaurada. El catálogo está sincronizado."))
             .catch(error => {
               setAdminSession(null);
               setAdminStatus(`No se pudo restaurar la sesión: ${error.message}`);
             });
+        }
+      }
+
+      async function initializeCustomerAccount() {
+        if (!catalogConfigured || !customerSession || !customerSession.access_token) return;
+        try {
+          const token = await getCustomerToken();
+          const user = await supabaseRequest("auth/v1/user", {token});
+          const profile = await loadProfile(token, user.id);
+          customerSession.user = user;
+          setCustomerSession(customerSession, profile.role);
+        } catch (error) {
+          setCustomerSession(null);
+          accountStatus.textContent = `No se pudo restaurar la sesión: ${error.message}`;
         }
       }
 
@@ -1427,10 +1902,28 @@
         else cartDialog.removeAttribute("open");
       });
 
+      document.getElementById("account-open").addEventListener("click", () => {
+        accountStatus.textContent = "";
+        if (typeof accountDialog.showModal === "function") accountDialog.showModal();
+        else accountDialog.setAttribute("open", "");
+      });
+
+      document.getElementById("account-close").addEventListener("click", () => {
+        if (typeof accountDialog.close === "function") accountDialog.close();
+        else accountDialog.removeAttribute("open");
+      });
+
       cartDialog.addEventListener("click", event => {
         if (event.target === cartDialog) {
           if (typeof cartDialog.close === "function") cartDialog.close();
           else cartDialog.removeAttribute("open");
+        }
+      });
+
+      accountDialog.addEventListener("click", event => {
+        if (event.target === accountDialog) {
+          if (typeof accountDialog.close === "function") accountDialog.close();
+          else accountDialog.removeAttribute("open");
         }
       });
 
@@ -1484,18 +1977,112 @@
             }
           });
           if (!session.access_token || !session.user) throw new Error("El servicio no devolvió una sesión válida.");
+          const profile = await loadProfile(session.access_token, session.user.id);
+          if (profile.role !== "admin") {
+            throw new Error("Esta cuenta no tiene permisos de administración. Inicia sesión como cliente desde “Mi cuenta”.");
+          }
           adminSession = {
             ...session,
             expires_at:Date.now() + Number(session.expires_in || 3600) * 1000
           };
           setAdminSession(adminSession);
           document.getElementById("admin-password").value = "";
-          await loadAdminProducts();
-          setAdminStatus("Sesión iniciada. Puedes administrar la mercancía.");
+          await Promise.all([loadAdminProducts(), loadAdminCampaigns()]);
+          setAdminStatus("Sesión iniciada. Puedes administrar el catálogo y las campañas.");
         } catch (error) {
           setAdminStatus(`No se pudo iniciar sesión: ${error.message}`);
         } finally {
           button.disabled = false;
+        }
+      });
+
+      document.getElementById("customer-signup-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        const email = document.getElementById("customer-signup-email").value.trim();
+        const password = document.getElementById("customer-signup-password").value;
+        if (password.length < 8) {
+          accountStatus.textContent = "La contraseña debe tener al menos 8 caracteres.";
+          return;
+        }
+        button.disabled = true;
+        accountStatus.textContent = "Creando tu cuenta…";
+        try {
+          const result = await supabaseRequest("auth/v1/signup", {
+            method:"POST",
+            body:{email, password}
+          });
+          form.reset();
+          if (result.session && result.session.access_token && result.user) {
+            const profile = await loadProfile(result.session.access_token, result.user.id);
+            if (profile.role !== "customer" && profile.role !== "admin") {
+              throw new Error("El tipo de cuenta no es válido. Contacta a JOMI para recibir ayuda.");
+            }
+            customerSession = {
+              ...result.session,
+              user:result.user,
+              expires_at:Date.now() + Number(result.session.expires_in || 3600) * 1000
+            };
+            setCustomerSession(customerSession, profile.role);
+            accountStatus.textContent = "Tu cuenta quedó lista.";
+          } else {
+            accountStatus.textContent = "Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.";
+          }
+        } catch (error) {
+          accountStatus.textContent = `No se pudo crear la cuenta: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById("customer-login-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        accountStatus.textContent = "Iniciando sesión…";
+        try {
+          const session = await supabaseRequest("auth/v1/token?grant_type=password", {
+            method:"POST",
+            body:{
+              email:document.getElementById("customer-login-email").value.trim(),
+              password:document.getElementById("customer-login-password").value
+            }
+          });
+          if (!session.access_token || !session.user) throw new Error("El servicio no devolvió una sesión válida.");
+          const profile = await loadProfile(session.access_token, session.user.id);
+          if (profile.role !== "customer" && profile.role !== "admin") {
+            throw new Error("El tipo de cuenta no es válido. Contacta a JOMI para recibir ayuda.");
+          }
+          customerSession = {
+            ...session,
+            expires_at:Date.now() + Number(session.expires_in || 3600) * 1000
+          };
+          setCustomerSession(customerSession, profile.role);
+          form.reset();
+          accountStatus.textContent = "Sesión iniciada.";
+        } catch (error) {
+          accountStatus.textContent = `No se pudo iniciar sesión: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById("account-logout").addEventListener("click", async () => {
+        accountStatus.textContent = "Cerrando sesión…";
+        let logoutError = "";
+        try {
+          const token = await getCustomerToken();
+          await supabaseRequest("auth/v1/logout", {method:"POST", token});
+        } catch (error) {
+          logoutError = error.message;
+        } finally {
+          setCustomerSession(null);
+          document.getElementById("customer-login-form").reset();
+          accountStatus.textContent = logoutError
+            ? `La sesión local se cerró, pero el servicio reportó: ${logoutError}`
+            : "Sesión cerrada.";
         }
       });
 
@@ -1542,6 +2129,12 @@
         setAdminStatus("Edición cancelada.");
       });
 
+      campaignForm.addEventListener("submit", saveCampaign);
+      document.getElementById("campaign-cancel").addEventListener("click", () => {
+        resetCampaignForm();
+        setAdminStatus("Edición de campaña cancelada.");
+      });
+
       document.getElementById("admin-logout").addEventListener("click", async () => {
         setAdminStatus("Cerrando sesión…");
         let logoutError = "";
@@ -1567,9 +2160,18 @@
         }
       });
 
+      document.getElementById("campaign-photo").addEventListener("change", event => {
+        const file = event.target.files[0];
+        if (file && file.size > MAX_IMAGE_SIZE) {
+          event.target.value = "";
+          setAdminStatus("La imagen de campaña supera el límite de 5 MB.");
+        }
+      });
+
       cartStatus.textContent = cartStorageMessage;
       renderCart();
       initializeAdminPanel();
+      initializeCustomerAccount();
       loadPublicCatalog();
     })();
   </script>

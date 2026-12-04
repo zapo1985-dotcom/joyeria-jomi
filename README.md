@@ -10,19 +10,24 @@ Abre `index.html` en un navegador. La imagen de marca se encuentra en `assets/lo
 
 El panel privado está al final de la página, en **Administrar catálogo**. Después de conectar Supabase, el administrador inicia sesión para agregar, editar o eliminar productos con nombre, categoría, precio opcional, descripción y una foto JPG, PNG o WebP de hasta 5 MB. Los cambios se guardan en la base de datos compartida y se reflejan en la vitrina pública.
 
+En **Mi cuenta**, los clientes pueden crear una cuenta e iniciar sesión. Las cuentas nuevas tienen rol de cliente y no pueden modificar productos ni campañas. Las cuentas administradoras se validan en Supabase antes de mostrar el panel.
+
+El panel también permite crear, editar y eliminar campañas de propaganda, con descripción, imagen, fechas, publicación y unidades disponibles opcionales. Las campañas publicadas se muestran como activas, próximas o en el archivo según sus fechas. Las imágenes aceptadas son JPG, PNG o WebP de hasta 5 MB.
+
 Para restablecer la contraseña, abre **Authentication > Users** en Supabase, selecciona el usuario y pulsa **Send password recovery**. El enlace abre el formulario de JOMI para ingresar y confirmar una contraseña nueva. No compartas el enlace de recuperación.
 
 ## Carrito de compra
 
-Los clientes pueden agregar productos, cambiar cantidades y conservar el carrito en el mismo navegador. El botón de finalizar prepara el pedido y lo envía por WhatsApp. Cuando un producto no tiene precio, se marca para confirmar con JOMI. El sitio no procesa pagos en línea.
+Los clientes pueden agregar productos, cambiar cantidades y conservar el carrito en el mismo navegador. El subtotal suma solo los productos que tienen precio; si ninguno tiene precio, muestra que está pendiente de confirmar. El botón de finalizar abre WhatsApp con el pedido preparado para que el cliente lo revise y lo envíe. El sitio no procesa pagos en línea.
 
-Para activar el catálogo compartido:
+Para activar el catálogo compartido, las cuentas y las campañas:
 
 1. Crea un proyecto en Supabase.
-2. En **SQL Editor**, ejecuta el contenido de `supabase-setup.sql`. Esto crea la tabla de productos, las reglas de acceso y el espacio público para fotos. Si ya tenías Supabase configurado, ejecútalo de nuevo para habilitar las categorías nuevas.
-3. En **Authentication**, crea la cuenta del administrador de JOMI. Después desactiva el registro público de usuarios; así, visitantes no podrán crear cuentas para administrar la tienda. Si necesitas más administradores, crea sus cuentas desde Supabase.
+2. Crea o conserva las cuentas administradoras autorizadas de JOMI en **Authentication > Users**. El SQL asigna el rol de administrador a las dos cuentas predefinidas por sus identificadores; las demás cuentas reciben rol de cliente. No compartas contraseñas ni tokens.
+3. En **SQL Editor**, ejecuta el contenido de `supabase-setup.sql`. Esto configura perfiles y roles, tablas de productos y campañas, reglas de acceso e imágenes públicas. Si ya usabas el catálogo, vuelve a ejecutar el SQL para aplicar la configuración actualizada.
 4. En la configuración de API del proyecto, copia la **Project URL** y la clave pública **publishable** (o la clave heredada **anon**) en `supabase-config.js`.
-5. Publica `index.html`, `supabase-config.js` y la carpeta `assets` juntas en un alojamiento HTTPS, por ejemplo GitHub Pages. Abre esa dirección para iniciar sesión y gestionar el catálogo.
+5. Habilita el registro de usuarios en **Authentication** para que los clientes puedan crear sus cuentas. Comprueba también el correo de confirmación y las URL de retorno permitidas para el dominio publicado.
+6. Publica `index.html`, `supabase-config.js` y la carpeta `assets` juntas en un alojamiento HTTPS, por ejemplo GitHub Pages. Abre esa dirección para iniciar sesión y gestionar productos y campañas.
 
 La URL y la clave pública `publishable`/`anon` están diseñadas para uso en el navegador; las reglas de acceso limitan los cambios a usuarios autenticados. La página envía la clave pública en `apikey` y, tras iniciar sesión, usa el token de sesión en `Authorization`. **Nunca pegues una clave `secret`/`service_role` en la página, en GitHub ni en el chat.** La cuenta de administración solo debe usarse en un dispositivo de confianza; cierra sesión al terminar.
 
@@ -33,4 +38,4 @@ La URL y la clave pública `publishable`/`anon` están diseñadas para uso en el
 - Agrega el horario de atención y las redes sociales cuando estén definidos.
 - Añade opiniones reales únicamente con autorización de sus autores.
 
-No se procesan pagos en línea.
+No se procesan pagos en línea. PayU queda pendiente hasta que JOMI tenga una cuenta comercial y pueda configurar sus credenciales de forma segura.
