@@ -14,7 +14,7 @@ La sección **Envíos** publica tarifas de $25.000 COP para Cali y su área metr
 
 En **Mi cuenta**, los clientes pueden crear una cuenta e iniciar sesión. Las cuentas nuevas tienen rol de cliente y no pueden modificar productos ni campañas. Las cuentas administradoras se validan en Supabase antes de mostrar el panel.
 
-El panel también permite crear, editar y eliminar campañas de propaganda, con descripción, imagen o video, fechas, publicación y unidades disponibles opcionales. Las campañas publicadas se muestran como activas, próximas o en el archivo según sus fechas. Las imágenes aceptadas son JPG, PNG o WebP de hasta 5 MB; los videos MP4 o WebM pueden pesar hasta 25 MB.
+El panel también permite crear, editar y eliminar campañas promocionales, con descripción, imagen o video, fechas, publicación y unidades disponibles opcionales. Para agregar una promoción, inicia sesión en **Administrar catálogo**, carga la imagen o el video MP4/WebM, completa el título y la descripción, define las fechas y deja marcada **Publicar campaña**. Las campañas publicadas se muestran como activas, próximas o en el archivo según sus fechas. Las imágenes aceptadas son JPG, PNG o WebP de hasta 5 MB; los videos MP4 o WebM pueden pesar hasta 25 MB.
 
 Para restablecer la contraseña, abre **Authentication > Users** en Supabase, selecciona el usuario y pulsa **Send password recovery**. El enlace abre el formulario de JOMI para ingresar y confirmar una contraseña nueva. No compartas el enlace de recuperación.
 
@@ -37,7 +37,7 @@ La URL y la clave pública `publishable`/`anon` están diseñadas para uso en el
 
 - El contacto de JOMI está configurado como **311 867 3261** para llamadas y WhatsApp. Este número se muestra públicamente.
 - Las imágenes y nombres de ejemplo son referencias mientras Supabase no esté conectado; al activar el catálogo se reemplazan por la mercancía que agregues desde el panel.
-- Agrega el horario de atención y las redes sociales cuando estén definidos.
+- Instagram está enlazado como **@jomi.joyeria38**. Agrega el horario de atención cuando esté definido.
 - Añade opiniones reales únicamente con autorización de sus autores.
 
 No se procesan pagos en línea. PayU queda pendiente hasta que JOMI tenga una cuenta comercial y pueda configurar sus credenciales de forma segura.
