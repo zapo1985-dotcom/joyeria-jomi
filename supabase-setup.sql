@@ -78,17 +78,42 @@ create table if not exists public.products (
   price_cop integer check (price_cop is null or price_cop >= 0),
   description text not null check (char_length(description) between 1 and 500),
   image_path text,
+  ring_sizes integer[] not null default '{}',
+  chain_lengths_cm integer[] not null default '{}',
+  gold_type text,
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+alter table public.products
+  add column if not exists ring_sizes integer[] not null default '{}';
+alter table public.products
+  add column if not exists chain_lengths_cm integer[] not null default '{}';
+alter table public.products
+  add column if not exists gold_type text;
 
 alter table public.products drop constraint if exists products_category_check;
 alter table public.products
   add constraint products_category_check
   check (category in (
-    'collares', 'anillos', 'aretes', 'topos', 'pulseras',
+    'collares', 'anillos', 'dijes', 'aretes', 'topos', 'pulseras',
     'pulseras_tejidas', 'tobilleras', 'balineria', 'otros'
   ));
+
+alter table public.products drop constraint if exists products_ring_sizes_range_check;
+alter table public.products
+  add constraint products_ring_sizes_range_check
+  check (array_position(ring_sizes, null) is null and ring_sizes <@ array[3,4,5,6,7,8,9,10,11,12,13,14]);
+
+alter table public.products drop constraint if exists products_chain_lengths_cm_range_check;
+alter table public.products
+  add constraint products_chain_lengths_cm_range_check
+  check (array_position(chain_lengths_cm, null) is null and chain_lengths_cm <@ array[40,45,50,55,60,65]);
+
+alter table public.products drop constraint if exists products_gold_type_check;
+alter table public.products
+  add constraint products_gold_type_check
+  check (gold_type is null or gold_type = 'oro_18k_750');
 
 alter table public.products enable row level security;
 
