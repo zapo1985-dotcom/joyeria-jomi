@@ -359,6 +359,11 @@
     .shipping-card h3 { margin: 0 0 6px; color: var(--gold-light); font: 1.2rem var(--serif); }
     .shipping-card p { margin: 0 0 20px; color: var(--muted); }
     .shipping-card p:last-of-type { margin-bottom: 0; }
+    .shipping-rates { width: 100%; margin: 12px 0 24px; border-collapse: collapse; text-align: left; }
+    .shipping-rates th, .shipping-rates td { border-bottom: 1px solid rgba(215,181,109,.2); padding: 11px 8px; }
+    .shipping-rates th { color: var(--gold-light); font-size: .75rem; }
+    .shipping-rates td { color: var(--cream); font-size: .82rem; }
+    .shipping-rates td:last-child { white-space: nowrap; }
     .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .admin-actions button { min-height: 42px; }
     .admin-status { min-height: 1.5em; color: var(--gold-light)!important; }
@@ -504,7 +509,7 @@
         </div>
         <div class="filter-row" role="group" aria-label="Filtrar productos">
           <button class="filter" type="button" data-filter="all" aria-pressed="true">Todo</button>
-          <button class="filter" type="button" data-filter="collares" aria-pressed="false">Collares</button>
+          <button class="filter" type="button" data-filter="collares" aria-pressed="false">Cadenas</button>
           <button class="filter" type="button" data-filter="anillos" aria-pressed="false">Anillos</button>
           <button class="filter" type="button" data-filter="aretes" aria-pressed="false">Aretes</button>
           <button class="filter" type="button" data-filter="topos" aria-pressed="false">Topos</button>
@@ -517,16 +522,17 @@
         </div>
         <label class="sr-only" for="material-filter">Filtrar por material</label>
         <select class="material-filter" id="material-filter">
-          <option value="all">Todos los materiales</option>
-          <option value="oro_18k_750">Oro 18K (ley 750)</option>
+          <option value="all">Todos</option>
+          <option value="oro_18k_nacional">Oro 18K nacional</option>
+          <option value="oro_italiano_750">Oro italiano 750</option>
         </select>
 
         <p class="catalog-status" id="catalog-status" role="status" aria-live="polite"></p>
         <div class="products" id="products">
           <article class="product" data-category="collares">
             <div class="product-art">
-              <span class="product-type">Collar · muestra</span>
-              <svg viewBox="0 0 120 120" role="img" aria-label="Ilustración de collar dorado con dije">
+              <span class="product-type">Cadena · muestra</span>
+              <svg viewBox="0 0 120 120" role="img" aria-label="Ilustración de cadena dorada con dije">
                 <path d="M22 18c5 45 21 62 38 62s33-17 38-62" fill="none" stroke="#d7b56d" stroke-width="4" stroke-linecap="round"/>
                 <path d="M60 75 73 91 60 108 47 91Z" fill="#e8ce8e" stroke="#fff0bd" stroke-width="2"/>
                 <path d="M60 77v28M49 91h22" stroke="#fff4d2" stroke-width="1.5"/>
@@ -536,7 +542,7 @@
             <div class="product-info">
               <h3>Brillo sereno</h3>
               <p>Un dije delicado para acompañar tus días.</p>
-              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Collar Brillo sereno al carrito">Añadir +</button></div>
+              <div class="product-bottom"><span class="price">Precio por consultar</span><button type="button" data-add-to-cart aria-label="Agregar Cadena Brillo sereno al carrito">Añadir +</button></div>
             </div>
           </article>
 
@@ -756,14 +762,23 @@
         <div class="section-head">
           <div class="eyebrow">Información para tu pedido</div>
           <h2 id="shipping-title">Envíos <span class="gold">JOMI</span></h2>
-          <p>Consulta la cobertura, el costo y el plazo para tu ciudad antes de confirmar el pedido.</p>
+          <p>Consulta la tarifa para tu destino y escríbenos por WhatsApp para confirmar el plazo antes de hacer tu pedido.</p>
         </div>
         <div class="shipping-card">
-          <h3>Cobertura y costo</h3>
-          <p>JOMI confirma por WhatsApp si hay servicio disponible para tu destino y el valor del envío según la ciudad y la dirección.</p>
+          <h3>Tarifas de envío dentro de Colombia</h3>
+          <table class="shipping-rates">
+            <thead>
+              <tr><th scope="col">Destino</th><th scope="col">Tarifa</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cali y área metropolitana</td><td>$25.000 COP</td></tr>
+              <tr><td>Bogotá</td><td>$35.000 COP</td></tr>
+              <tr><td>Resto de Colombia</td><td>$35.000 COP</td></tr>
+            </tbody>
+          </table>
           <h3>Tiempo estimado</h3>
-          <p>Antes de aceptar el pedido, te informaremos el plazo estimado de entrega. El tiempo puede variar según el destino y la transportadora.</p>
-          <a class="button" href="https://wa.me/573118673261?text=Hola%2C%20quiero%20consultar%20cobertura%2C%20costo%20y%20plazo%20de%20env%C3%ADo." target="_blank" rel="noopener noreferrer">Consultar mi envío por WhatsApp <span aria-hidden="true">→</span></a>
+          <p>Antes de aceptar el pedido, JOMI te confirmará por WhatsApp el plazo estimado para tu destino.</p>
+          <a class="button" href="https://wa.me/573118673261?text=Hola%2C%20quiero%20confirmar%20el%20plazo%20estimado%20de%20env%C3%ADo%20para%20mi%20ciudad." target="_blank" rel="noopener noreferrer">Consultar mi envío por WhatsApp <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -815,7 +830,7 @@
                 <div>
                   <label for="product-category">Categoría</label>
                   <select id="product-category" required>
-                    <option value="collares">Collares</option>
+                    <option value="collares">Cadenas</option>
                     <option value="anillos">Anillos</option>
                     <option value="dijes">Dijes</option>
                     <option value="aretes">Aretes</option>
@@ -839,7 +854,8 @@
                   <label for="product-gold-type">Material (si aplica)</label>
                   <select id="product-gold-type">
                     <option value="">No especificado o no aplica</option>
-                    <option value="oro_18k_750">Oro 18K (ley 750)</option>
+                    <option value="oro_18k_nacional">Oro 18K nacional</option>
+                    <option value="oro_italiano_750">Oro italiano 750</option>
                   </select>
                 </div>
               </div>
@@ -1000,14 +1016,18 @@
       const MAX_CAMPAIGN_VIDEO_SIZE = 25 * 1024 * 1024;
       const RING_SIZES = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
       const CHAIN_LENGTHS_CM = [40, 45, 50, 55, 60, 65];
-      const GOLD_TYPE_LABELS = {oro_18k_750:"Oro 18K (ley 750)"};
+      const GOLD_TYPE_LABELS = {
+        oro_18k_nacional:"Oro 18K nacional",
+        oro_italiano_750:"Oro italiano 750",
+        oro_18k_750:"Oro 18K nacional"
+      };
       const CART_STORAGE_KEY = "jomi-shopping-cart";
       const recoveryParams = new URLSearchParams(window.location.hash.slice(1));
       const recoveryAccessToken = recoveryParams.get("access_token");
       const recoveryType = recoveryParams.get("type");
       const recoveryError = recoveryParams.get("error_description");
       const CATEGORY_LABELS = {
-        collares:"Collar", anillos:"Anillo", aretes:"Aretes", topos:"Topos",
+        collares:"Cadena", anillos:"Anillo", aretes:"Aretes", topos:"Topos",
         pulseras:"Pulsera", pulseras_tejidas:"Pulseras tejidas", tobilleras:"Tobilleras",
         balineria:"Balinería", dijes:"Dijes", otros:"Joyería"
       };

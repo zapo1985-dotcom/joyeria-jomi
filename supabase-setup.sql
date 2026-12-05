@@ -111,9 +111,12 @@ alter table public.products
   check (array_position(chain_lengths_cm, null) is null and chain_lengths_cm <@ array[40,45,50,55,60,65]);
 
 alter table public.products drop constraint if exists products_gold_type_check;
+update public.products
+set gold_type = 'oro_18k_nacional'
+where gold_type = 'oro_18k_750';
 alter table public.products
   add constraint products_gold_type_check
-  check (gold_type is null or gold_type = 'oro_18k_750');
+  check (gold_type is null or gold_type in ('oro_18k_nacional', 'oro_italiano_750'));
 
 alter table public.products enable row level security;
 

@@ -8,9 +8,9 @@ Abre `index.html` en un navegador. La imagen de marca se encuentra en `assets/lo
 
 ## Administrar mercancía
 
-El panel privado está al final de la página, en **Administrar catálogo**. Después de conectar Supabase, el administrador inicia sesión para agregar, editar o eliminar productos con nombre, categoría (incluida **Dijes**), precio opcional, descripción y una foto JPG, PNG o WebP de hasta 5 MB. En anillos puede marcar las tallas enteras disponibles de la 3 a la 14; en collares/cadenas, los largos disponibles de 40 a 65 cm cada 5 cm. También puede indicar **Oro 18K (ley 750)** cuando corresponda. Solo las opciones marcadas se mostrarán al cliente y se incluirán en el pedido de WhatsApp. Los cambios se guardan en la base de datos compartida y se reflejan en la vitrina pública.
+El panel privado está al final de la página, en **Administrar catálogo**. Después de conectar Supabase, el administrador inicia sesión para agregar, editar o eliminar productos con nombre, categoría (incluida **Dijes**), precio opcional, descripción y una foto JPG, PNG o WebP de hasta 5 MB. En anillos puede marcar las tallas enteras disponibles de la 3 a la 14; en cadenas, los largos disponibles de 40 a 65 cm cada 5 cm. También puede indicar si el producto es **Oro 18K nacional** u **Oro italiano 750**. Solo las opciones marcadas se mostrarán al cliente y se incluirán en el pedido de WhatsApp. Los cambios se guardan en la base de datos compartida y se reflejan en la vitrina pública.
 
-La sección **Envíos** informa que cobertura, costo y plazo se confirman por WhatsApp antes de aceptar cada pedido; no se publican tarifas ni tiempos sin confirmar.
+La sección **Envíos** publica tarifas de $25.000 COP para Cali y su área metropolitana, y $35.000 COP para Bogotá y el resto de Colombia. El plazo estimado se confirma por WhatsApp antes de aceptar cada pedido.
 
 En **Mi cuenta**, los clientes pueden crear una cuenta e iniciar sesión. Las cuentas nuevas tienen rol de cliente y no pueden modificar productos ni campañas. Las cuentas administradoras se validan en Supabase antes de mostrar el panel.
 
@@ -26,7 +26,7 @@ Para activar el catálogo compartido, las cuentas y las campañas:
 
 1. Crea un proyecto en Supabase.
 2. Crea o conserva las cuentas administradoras autorizadas de JOMI en **Authentication > Users**. El SQL asigna el rol de administrador a las dos cuentas predefinidas por sus identificadores; las demás cuentas reciben rol de cliente. No compartas contraseñas ni tokens.
-3. En **SQL Editor**, ejecuta el contenido actualizado de `supabase-setup.sql`. Esto configura perfiles y roles, tablas de productos y campañas, opciones de tallas y largos, reglas de acceso e imágenes y videos públicos de campañas. Si ya usabas el catálogo, vuelve a ejecutar el SQL para aplicar la configuración; las columnas de opciones se agregan sin borrar los productos existentes.
+3. En **SQL Editor**, ejecuta el contenido actualizado de `supabase-setup.sql`. Esto configura perfiles y roles, tablas de productos y campañas, opciones de tallas, largos y materiales, reglas de acceso e imágenes y videos públicos de campañas. Si ya usabas el catálogo, vuelve a ejecutar el SQL para aplicar la configuración; las columnas de opciones se agregan sin borrar los productos existentes y la etiqueta anterior genérica de oro se actualiza a Oro 18K nacional.
 4. En la configuración de API del proyecto, copia la **Project URL** y la clave pública **publishable** (o la clave heredada **anon**) en `supabase-config.js`.
 5. Habilita el registro de usuarios en **Authentication** para que los clientes puedan crear sus cuentas. Comprueba también el correo de confirmación y las URL de retorno permitidas para el dominio publicado.
 6. Publica `index.html`, `supabase-config.js` y la carpeta `assets` juntas en un alojamiento HTTPS, por ejemplo GitHub Pages. Abre esa dirección para iniciar sesión y gestionar productos y campañas.
