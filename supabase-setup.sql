@@ -81,6 +81,7 @@ create table if not exists public.products (
   ring_sizes integer[] not null default '{}',
   chain_lengths_cm integer[] not null default '{}',
   gold_type text,
+  stock_quantity integer,
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -91,6 +92,8 @@ alter table public.products
   add column if not exists chain_lengths_cm integer[] not null default '{}';
 alter table public.products
   add column if not exists gold_type text;
+alter table public.products
+  add column if not exists stock_quantity integer;
 
 alter table public.products drop constraint if exists products_category_check;
 alter table public.products
@@ -117,6 +120,11 @@ where gold_type = 'oro_18k_750';
 alter table public.products
   add constraint products_gold_type_check
   check (gold_type is null or gold_type in ('oro_18k_nacional', 'oro_italiano_750'));
+
+alter table public.products drop constraint if exists products_stock_quantity_check;
+alter table public.products
+  add constraint products_stock_quantity_check
+  check (stock_quantity is null or stock_quantity >= 0);
 
 alter table public.products enable row level security;
 
